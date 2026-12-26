@@ -1,17 +1,24 @@
+import { isHtmlContent, sanitizeRichText } from "@/lib/sanitize";
+
 interface ArticleBodyProps {
   content: string;
 }
 
 /**
- * Safely renders structured editorial content blocks without raw HTML injection.
- * Supported block syntax separated by blank lines:
- * - `## Heading` -> styled editorial h2
- * - `> Quote`    -> styled pull quote blockquote
- * - `- Item`     -> crimson-bulleted list
- * - `---`        -> diamond editorial rule divider
- * - anything else -> editorial paragraph (first paragraph receives drop cap)
+ * Safely renders either sanitized rich-text HTML (authored in the Admin Composer)
+ * or structured editorial blocks (seed posts using `##`, `>`, `-`, `---`).
  */
 export function ArticleBody({ content }: ArticleBodyProps) {
+  if (isHtmlContent(content)) {
+    const cleanHtml = sanitizeRichText(content);
+    return (
+      <div
+        className="editorial-content space-y-6 font-body-lg text-body-lg text-on-surface"
+        dangerouslySetInnerHTML={{ __html: cleanHtml }}
+      />
+    );
+  }
+
   const blocks = content
     .split(/\n{2,}/)
     .map((block) => block.trim())

@@ -2,10 +2,20 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 import { getDatabaseEnv, isDatabaseConfigured } from "@/config/env";
-import { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, PrismaClient } from "@/generated/prisma/client";
+
+const SCHEMA_STAMP = [
+  ...Object.keys(Prisma.CategoryScalarFieldEnum),
+  ...Object.keys(Prisma.PostScalarFieldEnum),
+  ...Object.keys(Prisma.CommentScalarFieldEnum),
+  ...Object.keys(Prisma.AdminUserScalarFieldEnum),
+]
+  .sort()
+  .join(",");
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
+  prismaSchemaStamp?: string;
   pgPool?: Pool;
 };
 
@@ -18,7 +28,11 @@ export function getPrismaClient(): PrismaClient | null {
     return null;
   }
 
-  if (globalForPrisma.prisma) {
+  // Recreate the cached client if Prisma was regenerated after schema changes during dev.
+  if (
+    globalForPrisma.prisma &&
+    globalForPrisma.prismaSchemaStamp === SCHEMA_STAMP
+  ) {
     return globalForPrisma.prisma;
   }
 
@@ -29,16 +43,17 @@ export function getPrismaClient(): PrismaClient | null {
     globalForPrisma.pgPool ??
     new Pool({
       connectionString,
-      max: process.env.NODE_ENV === "production" ? 5 : 10,
+      max: process.env.NODE_ENV === "production" ? 2 : 5,
+      idleTimeoutMillis: 10_000,
     });
 
   const adapter = new PrismaPg(pool);
   const client = new PrismaClient({ adapter });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.pgPool = pool;
-    globalForPrisma.prisma = client;
-  }
+  // Cache on globalThis in all environments to avoid leaking pools during builds/serverless reuse.
+  globalForPrisma.pgPool = pool;
+  globalForPrisma.prisma = client;
+  globalForPrisma.prismaSchemaStamp = SCHEMA_STAMP;
 
   return client;
 }

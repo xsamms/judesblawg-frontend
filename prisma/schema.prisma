@@ -58,6 +58,7 @@ model Post {
   isFeatured         Boolean    @default(false) @map("is_featured")
   isTopBrief         Boolean    @default(false) @map("is_top_brief")
   topBriefRank       Int?       @map("top_brief_rank")
+  tags               String[]   @default([])
   status             PostStatus @default(published)
   publishedAt        DateTime   @default(now()) @map("published_at")
   createdAt          DateTime   @default(now()) @map("created_at")
@@ -104,8 +105,12 @@ model AdminUser {
   passwordHash String         @map("password_hash")
   fullName     String         @map("full_name")
   initials     String         @default("CE")
+  title        String?
+  avatarUrl    String?        @map("avatar_url")
   role         AdminRole      @default(SUPER_ADMIN)
+  permissions  Json?
   isActive     Boolean        @default(true) @map("is_active")
+  lastLoginAt  DateTime?      @map("last_login_at")
   createdAt    DateTime       @default(now()) @map("created_at")
   updatedAt    DateTime       @updatedAt @map("updated_at")
   sessions     AdminSession[]

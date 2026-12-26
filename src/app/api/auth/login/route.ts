@@ -56,7 +56,13 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      await createDatabaseSession(user.id, rememberMe);
+      await Promise.all([
+        createDatabaseSession(user.id, rememberMe),
+        prisma.adminUser.update({
+          where: { id: user.id },
+          data: { lastLoginAt: new Date() },
+        }),
+      ]);
 
       return NextResponse.json(
         {
