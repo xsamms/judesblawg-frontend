@@ -217,3 +217,20 @@ export async function getHomePageData(): Promise<HomePageData> {
     source,
   };
 }
+
+export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
+  const { posts } = await getPosts({ limit: 30, offset: 0 });
+  const candidates = posts.filter(
+    (item) => item.slug !== post.slug && item.coverImageUrl
+  );
+
+  // Prefer articles with images, prioritizing same category first, then newest.
+  const sameCategory = candidates.filter(
+    (item) => item.category.slug === post.category.slug
+  );
+  const otherCategories = candidates.filter(
+    (item) => item.category.slug !== post.category.slug
+  );
+
+  return [...sameCategory, ...otherCategories].slice(0, limit);
+}

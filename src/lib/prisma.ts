@@ -1,7 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
-import { getServerEnv, isDatabaseConfigured } from "@/config/env";
+import { getDatabaseEnv, isDatabaseConfigured } from "@/config/env";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
@@ -22,7 +22,7 @@ export function getPrismaClient(): PrismaClient | null {
     return globalForPrisma.prisma;
   }
 
-  const env = getServerEnv();
+  const env = getDatabaseEnv();
   const connectionString = env.DATABASE_URL as string;
 
   const pool =

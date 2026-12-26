@@ -8,7 +8,7 @@ interface LatestPublicationsProps {
 
 export function LatestPublications({ posts }: LatestPublicationsProps) {
   return (
-    <section className="flex flex-col gap-8">
+    <section id="latest-publications" className="flex flex-col gap-8">
       <div className="flex items-center justify-between border-b border-on-surface pb-4">
         <h2 className="font-headline-md text-headline-md font-bold text-on-surface">
           Latest Publications

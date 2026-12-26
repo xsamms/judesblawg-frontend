@@ -36,6 +36,13 @@ export const SEED_CATEGORIES: Category[] = [
     description:
       "Criminal procedure, bail jurisprudence, and cybercrime precedents.",
   },
+  {
+    id: "cat-intellectual-property",
+    name: "Intellectual Property",
+    slug: "intellectual-property",
+    description:
+      "Patents, trademarks, copyright, and emerging technology protection.",
+  },
 ];
 
 const bySlug = (slug: string): Category => {
@@ -334,6 +341,97 @@ export const SEED_POSTS: Post[] = [
     isTopBrief: true,
     topBriefRank: 2,
     publishedAt: "2024-09-12T09:00:00.000Z",
+  },
+  {
+    id: "post-corporate-governance-code",
+    slug: "implications-new-corporate-governance-code-emerging-startups",
+    title:
+      "The Implications of the New Corporate Governance Code on Emerging Startups",
+    excerpt:
+      "How the promulgated Corporate Governance Code reshapes board composition, ESG reporting, and investor readiness for emerging startups.",
+    content: [
+      "The recently promulgated Corporate Governance Code has introduced a paradigm shift in how emerging entities structure their boards and report operational activities. This shift, while designed to foster transparency and long-term sustainability, places a considerable initial burden on startups navigating their early growth phases.",
+      "## Compliance as a Strategic Advantage",
+      "Historically, compliance has been viewed through the lens of a regulatory hurdle—a necessary cost of doing business. However, the new framework demands a proactive approach. Startups that integrate these governance principles early are not merely satisfying regulatory checklists; they are signaling to institutional investors a commitment to rigorous internal controls.",
+      '> "The modern advocate understands that governance is not the enemy of agility, but its necessary foundation in a complex regulatory environment."',
+      "Several key provisions require immediate attention from founders and legal counsel alike:",
+      "- Mandatory independent board representation for companies exceeding specified revenue thresholds.\n- Enhanced disclosure requirements regarding ESG (Environmental, Social, and Governance) impact metrics.\n- Rigorous conflict-of-interest policies extending to early-stage venture backers.",
+      "---",
+      "In conclusion, while the transition period may necessitate significant legal and structural recalibration, the long-term benefits of adopting the new Corporate Governance Code outweigh the initial administrative friction. Legal practitioners advising these entities must prioritize educational outreach, ensuring founders grasp the strategic implications of these regulatory changes rather than viewing them merely as administrative burdens.",
+    ].join("\n\n"),
+    authorName: "Dr. Amara Eze",
+    category: bySlug("corporate"),
+    coverImageUrl: "/images/article/corporate-governance-code.jpg",
+    coverImageAlt:
+      "Geometric corporate illustration of building blocks and legal documents with stark black, white, and crimson editorial accents.",
+    mediaType: "image",
+    isFeatured: false,
+    isTopBrief: false,
+    topBriefRank: null,
+    publishedAt: "2024-10-24T08:00:00.000Z",
+  },
+  {
+    id: "post-commercial-disputes-digital-age",
+    slug: "navigating-commercial-disputes-digital-age",
+    title: "Navigating Commercial Disputes in the Digital Age",
+    excerpt:
+      "An examination of recent precedents regarding electronic evidence admissibility in high-stakes commercial litigation.",
+    content: [
+      "High-stakes commercial disputes increasingly turn on digital trails: automated ledger entries, cross-border email threads, and encrypted messaging records. Trial teams must prepare evidentiary foundations from the earliest stage of dispute resolution.",
+      "Recent appellate precedents underscore that parties who neglect statutory authentication protocols risk exclusion of decisive records, regardless of their probative value.",
+    ].join("\n\n"),
+    authorName: "Emeka Nnamdi",
+    category: bySlug("litigation"),
+    coverImageUrl: "/images/article/related-commercial-disputes.jpg",
+    coverImageAlt:
+      "Minimalist photograph of an empty courtroom bench with dramatic shadows and structural clarity.",
+    mediaType: "image",
+    isFeatured: false,
+    isTopBrief: false,
+    topBriefRank: null,
+    publishedAt: "2024-10-10T09:00:00.000Z",
+  },
+  {
+    id: "post-protecting-software-algorithms",
+    slug: "protecting-software-algorithms-new-frontier",
+    title: "Protecting Software Algorithms: A New Frontier",
+    excerpt:
+      "Strategies for securing patents for complex software architectures amidst shifting regulatory definitions.",
+    content: [
+      "As Nigerian technology companies export proprietary platforms globally, safeguarding underlying algorithms and system architectures demands a layered strategy spanning copyright, trade secrets, and targeted patent filings.",
+      "Counsel should evaluate patent eligibility criteria across key commercial jurisdictions early in product development to avoid accidental statutory disclosure bars.",
+    ].join("\n\n"),
+    authorName: "Folashade Ogunleye",
+    category: bySlug("intellectual-property"),
+    coverImageUrl: "/images/article/related-software-ip.jpg",
+    coverImageAlt:
+      "Geometric visualization of intellectual property rights featuring interlocking rings and a stylized patent document.",
+    mediaType: "image",
+    isFeatured: false,
+    isTopBrief: false,
+    topBriefRank: null,
+    publishedAt: "2024-10-08T09:00:00.000Z",
+  },
+  {
+    id: "post-ma-structuring-cross-border-tech",
+    slug: "ma-structuring-cross-border-tech-acquisitions",
+    title: "M&A Structuring for Cross-Border Tech Acquisitions",
+    excerpt:
+      "Key considerations for minimizing tax liabilities and regulatory exposure when acquiring international tech assets.",
+    content: [
+      "Cross-border technology acquisitions involve interlocking regulatory clearances, intellectual property assignment formalities, and careful tax structuring across holding and operating jurisdictions.",
+      "Early alignment on FCCPC merger thresholds, data-transfer restrictions under the NDPA 2023, and escrow holdbacks reduces closing friction and post-merger litigation risk.",
+    ].join("\n\n"),
+    authorName: "Oluwaseun Adeleke",
+    category: bySlug("corporate"),
+    coverImageUrl: "/images/article/related-ma-structuring.jpg",
+    coverImageAlt:
+      "High-contrast photograph of hands signing a formal legal contract with a fountain pen.",
+    mediaType: "image",
+    isFeatured: false,
+    isTopBrief: false,
+    topBriefRank: null,
+    publishedAt: "2024-10-03T09:00:00.000Z",
   },
   {
     id: "post-cybercrime-act-2015",

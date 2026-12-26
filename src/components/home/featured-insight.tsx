@@ -13,7 +13,10 @@ export function FeaturedInsight({ post }: FeaturedInsightProps) {
     post.featuredLabel ?? `Featured Insight — ${post.category.name} Law`;
 
   return (
-    <section className="group relative border border-on-surface bg-surface-bright">
+    <section
+      id="featured"
+      className="group relative border border-on-surface bg-surface-bright"
+    >
       <div
         aria-hidden="true"
         className="absolute left-0 top-0 h-full w-1 bg-primary-container"

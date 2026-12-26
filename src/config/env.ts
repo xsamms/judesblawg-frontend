@@ -5,12 +5,23 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
 });
 
-const serverEnvSchema = publicEnvSchema.extend({
+const databaseEnvSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
   DIRECT_URL: z.string().min(1).optional(),
+});
+
+const cloudinaryEnvSchema = z.object({
+  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   CLOUDINARY_UPLOAD_FOLDER: z.string().min(1).default("judesblawg"),
+});
+
+const adminEnvSchema = z.object({
+  ADMIN_EMAIL: z.email().optional(),
+  ADMIN_PASSWORD: z.string().min(1).optional(),
+  ADMIN_NAME: z.string().min(1).default("Chief Editor"),
+  ADMIN_SESSION_SECRET: z.string().min(16).optional(),
 });
 
 function emptyToUndefined(value: string | undefined): string | undefined {
@@ -27,11 +38,15 @@ export function getPublicEnv() {
   });
 }
 
-export function getServerEnv() {
-  return serverEnvSchema.parse({
-    NEXT_PUBLIC_SITE_URL: emptyToUndefined(process.env.NEXT_PUBLIC_SITE_URL),
+export function getDatabaseEnv() {
+  return databaseEnvSchema.parse({
     DATABASE_URL: emptyToUndefined(process.env.DATABASE_URL),
     DIRECT_URL: emptyToUndefined(process.env.DIRECT_URL),
+  });
+}
+
+export function getCloudinaryEnv() {
+  return cloudinaryEnvSchema.parse({
     NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: emptyToUndefined(
       process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME
     ),
@@ -41,6 +56,24 @@ export function getServerEnv() {
       process.env.CLOUDINARY_UPLOAD_FOLDER
     ),
   });
+}
+
+export function getAdminEnv() {
+  return adminEnvSchema.parse({
+    ADMIN_EMAIL: emptyToUndefined(process.env.ADMIN_EMAIL),
+    ADMIN_PASSWORD: emptyToUndefined(process.env.ADMIN_PASSWORD),
+    ADMIN_NAME: emptyToUndefined(process.env.ADMIN_NAME),
+    ADMIN_SESSION_SECRET: emptyToUndefined(process.env.ADMIN_SESSION_SECRET),
+  });
+}
+
+export function getServerEnv() {
+  return {
+    ...getPublicEnv(),
+    ...getDatabaseEnv(),
+    ...getCloudinaryEnv(),
+    ...getAdminEnv(),
+  };
 }
 
 export function isDatabaseConfigured(): boolean {
@@ -54,4 +87,11 @@ export function isCloudinaryConfigured(): boolean {
   const apiKey = emptyToUndefined(process.env.CLOUDINARY_API_KEY);
   const apiSecret = emptyToUndefined(process.env.CLOUDINARY_API_SECRET);
   return Boolean(cloudName && apiKey && apiSecret);
+}
+
+export function isEnvAdminConfigured(): boolean {
+  const email = emptyToUndefined(process.env.ADMIN_EMAIL);
+  const password = emptyToUndefined(process.env.ADMIN_PASSWORD);
+  const secret = emptyToUndefined(process.env.ADMIN_SESSION_SECRET);
+  return Boolean(email && password && secret && secret.length >= 16);
 }

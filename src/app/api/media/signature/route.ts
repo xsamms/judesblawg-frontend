@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getCurrentAdmin } from "@/lib/auth/session";
 import { createSignedUploadParams } from "@/lib/cloudinary/server";
 import { cloudinarySignatureRequestSchema } from "@/schemas/media";
 
@@ -8,6 +9,11 @@ import { cloudinarySignatureRequestSchema } from "@/schemas/media";
  * images or videos directly to Cloudinary without exposing API secrets.
  */
 export async function POST(request: NextRequest) {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
   let body: unknown = {};
   try {
     body = await request.json();

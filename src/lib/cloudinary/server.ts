@@ -1,10 +1,10 @@
 import "server-only";
 import { v2 as cloudinary } from "cloudinary";
-import { getServerEnv, isCloudinaryConfigured } from "@/config/env";
+import { getCloudinaryEnv, isCloudinaryConfigured } from "@/config/env";
 import type { CloudinarySignatureRequest } from "@/schemas/media";
 
 function configureCloudinary() {
-  const env = getServerEnv();
+  const env = getCloudinaryEnv();
   if (
     !env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
     !env.CLOUDINARY_API_KEY ||

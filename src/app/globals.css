@@ -118,3 +118,23 @@
     color: var(--color-on-surface);
   }
 }
+
+.editorial-content > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-libre-caslon-text), "Libre Caslon Text", Georgia, serif;
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--color-primary-container);
+  margin-right: 0.5rem;
+  margin-top: 0.2rem;
+  font-weight: 700;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
