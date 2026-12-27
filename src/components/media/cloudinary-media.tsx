@@ -1,5 +1,10 @@
 import Image from "next/image";
-import { buildCloudinaryUrl } from "@/lib/cloudinary/client";
+import {
+  applyCloudinaryTransformsToUrl,
+  buildCloudinaryUrl,
+  CLOUDINARY_MEDIA_PRESETS,
+  type CloudinaryMediaVariant,
+} from "@/lib/cloudinary/client";
 import { cn } from "@/lib/cn";
 import type { MediaType } from "@/schemas/post";
 
@@ -7,6 +12,7 @@ interface CloudinaryMediaProps {
   src?: string | null;
   publicId?: string | null;
   mediaType?: MediaType;
+  variant?: CloudinaryMediaVariant;
   alt: string;
   className?: string;
   width?: number;
@@ -20,25 +26,44 @@ export function CloudinaryMedia({
   src,
   publicId,
   mediaType = "image",
+  variant = "card",
   alt,
   className,
-  width = 800,
-  height = 480,
+  width,
+  height,
   fill = false,
   sizes,
   priority = false,
 }: CloudinaryMediaProps) {
-  const cloudinaryUrl = publicId
-    ? buildCloudinaryUrl(publicId, mediaType, {
-        width: mediaType === "image" ? width : undefined,
-        height: mediaType === "image" ? height : undefined,
-        crop: mediaType === "image" ? "fill" : undefined,
-        quality: "auto",
-        format: "auto",
-      })
-    : null;
+  const preset = CLOUDINARY_MEDIA_PRESETS[variant];
+  const targetWidth = width ?? preset.width;
+  const targetHeight = height ?? preset.height;
 
-  const resolvedUrl = cloudinaryUrl ?? src ?? null;
+  const transformOptions =
+    mediaType === "image"
+      ? {
+          width: targetWidth,
+          height: targetHeight,
+          crop: preset.crop,
+          gravity: preset.gravity,
+          quality: "auto" as const,
+          format: "auto" as const,
+        }
+      : {
+          quality: "auto" as const,
+          format: "auto" as const,
+        };
+
+  let resolvedUrl: string | null = null;
+  if (publicId) {
+    resolvedUrl = buildCloudinaryUrl(publicId, mediaType, transformOptions);
+  }
+  if (!resolvedUrl && src) {
+    resolvedUrl =
+      mediaType === "image"
+        ? applyCloudinaryTransformsToUrl(src, transformOptions)
+        : src;
+  }
 
   if (!resolvedUrl) {
     return null;
@@ -65,7 +90,7 @@ export function CloudinaryMedia({
         fill
         sizes={sizes ?? "(max-width: 768px) 100vw, 50vw"}
         priority={priority}
-        className={cn("object-cover", className)}
+        className={cn("object-cover object-center", className)}
       />
     );
   }
@@ -74,11 +99,11 @@ export function CloudinaryMedia({
     <Image
       src={resolvedUrl}
       alt={alt}
-      width={width}
-      height={height}
+      width={targetWidth}
+      height={targetHeight}
       sizes={sizes}
       priority={priority}
-      className={cn("object-cover", className)}
+      className={cn("object-cover object-center", className)}
     />
   );
 }

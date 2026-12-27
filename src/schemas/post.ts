@@ -54,6 +54,22 @@ export const createPostSchema = z.object({
     .trim()
     .min(5, "Headline must be at least 5 characters.")
     .max(200, "Headline must be 200 characters or fewer."),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Slug may only contain lowercase letters, numbers, and single hyphens."
+    )
+    .max(140, "Slug must be 140 characters or fewer.")
+    .optional(),
+  authorName: z
+    .string()
+    .trim()
+    .min(2, "Author name must be at least 2 characters.")
+    .max(100, "Author name must be 100 characters or fewer.")
+    .optional(),
   excerpt: z.string().trim().max(500).optional(),
   content: z
     .string()
@@ -65,6 +81,7 @@ export const createPostSchema = z.object({
   coverImageAlt: z.string().trim().max(240).nullable().optional(),
   cloudinaryPublicId: z.string().trim().max(240).nullable().optional(),
   mediaType: mediaTypeSchema.default("image"),
+  isFeatured: z.boolean().default(false),
   status: z.enum(["draft", "pending_review", "published"]).default("draft"),
 });
 

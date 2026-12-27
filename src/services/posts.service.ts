@@ -105,6 +105,100 @@ export async function getCategories(): Promise<Category[]> {
   }
 }
 
+export interface CategoryWithCount extends Category {
+  publishedCount: number;
+}
+
+export async function getCategoriesWithCounts(): Promise<CategoryWithCount[]> {
+  const prisma = getPrismaClient();
+  if (!prisma) {
+    return SEED_CATEGORIES.map((category) => ({
+      ...category,
+      publishedCount: SEED_POSTS.filter(
+        (post) => post.category.slug === category.slug
+      ).length,
+    }));
+  }
+
+  try {
+    const rows = await prisma.category.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: {
+        _count: {
+          select: {
+            posts: {
+              where: { status: "published" },
+            },
+          },
+        },
+      },
+    });
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      description: row.description,
+      publishedCount: row._count.posts,
+    }));
+  } catch (err) {
+    console.error("Prisma getCategoriesWithCounts fallback:", err);
+    return SEED_CATEGORIES.map((category) => ({
+      ...category,
+      publishedCount: SEED_POSTS.filter(
+        (post) => post.category.slug === category.slug
+      ).length,
+    }));
+  }
+}
+
+export interface FeaturedHistoryData {
+  currentFeatured: Post[];
+  previouslyFeatured: Post[];
+}
+
+export async function getFeaturedHistoryPosts(): Promise<FeaturedHistoryData> {
+  const prisma = getPrismaClient();
+  if (!prisma) {
+    const featured = SEED_POSTS.filter((post) => post.isFeatured);
+    return { currentFeatured: featured, previouslyFeatured: [] };
+  }
+
+  try {
+    const rows = await prisma.post.findMany({
+      where: {
+        status: "published",
+        OR: [{ isFeatured: true }, { wasFeatured: true }],
+      },
+      include: { category: true },
+      orderBy: [{ featuredAt: "desc" }, { publishedAt: "desc" }],
+    });
+
+    const currentFeatured: Post[] = [];
+    const previouslyFeatured: Post[] = [];
+
+    for (const row of rows) {
+      const mapped = mapPost(row);
+      if (row.isFeatured) {
+        currentFeatured.push(mapped);
+      } else {
+        previouslyFeatured.push(mapped);
+      }
+    }
+
+    return { currentFeatured, previouslyFeatured };
+  } catch (err) {
+    console.error("Prisma getFeaturedHistoryPosts fallback:", err);
+    const featured = SEED_POSTS.filter((post) => post.isFeatured);
+    return { currentFeatured: featured, previouslyFeatured: [] };
+  }
+}
+
+export async function getRecentPublishedPosts(limit = 18): Promise<Post[]> {
+  const { posts } = await getPosts({ limit, offset: 0 });
+  return posts;
+}
+
 export async function getPosts(
   query: Partial<PostListQuery> = {}
 ): Promise<PostListResponse> {

@@ -89,6 +89,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     revalidatePath("/");
     revalidatePath("/archives");
+    revalidatePath("/categories");
     revalidatePath(`/category/${existing.slug}`);
     revalidatePath(`/category/${updated.slug}`);
     revalidatePath("/admin/categories");
@@ -177,6 +178,7 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
     revalidatePath("/");
     revalidatePath("/archives");
+    revalidatePath("/categories");
     revalidatePath(`/category/${existing.slug}`);
     revalidatePath("/admin/categories");
     revalidatePath("/admin/posts/new");

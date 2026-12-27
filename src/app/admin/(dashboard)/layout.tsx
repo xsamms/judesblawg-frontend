@@ -2,7 +2,9 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { getCurrentAdmin } from "@/lib/auth/session";
-import { getDashboardOverviewData } from "@/services/admin.service";
+import { getPendingApprovalsCount } from "@/services/admin.service";
+
+export const instant = false;
 
 async function AuthenticatedAdminShell({
   children,
@@ -14,12 +16,12 @@ async function AuthenticatedAdminShell({
     redirect("/admin/login");
   }
 
-  const overview = await getDashboardOverviewData();
+  const pendingApprovalsCount = await getPendingApprovalsCount();
 
   return (
     <AdminShell
       user={admin}
-      pendingApprovalsCount={overview.kpis.pendingApprovals}
+      pendingApprovalsCount={pendingApprovalsCount}
     >
       {children}
     </AdminShell>

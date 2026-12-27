@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 import { getCurrentAdmin } from "@/lib/auth/session";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Admin Login",
   description: "Secure editorial access for authorized Judesblawg personnel.",

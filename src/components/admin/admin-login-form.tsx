@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -48,17 +49,23 @@ export function AdminLoginForm() {
     <div className="w-full max-w-md rounded border border-on-surface bg-surface-container-lowest p-8 shadow-sm sm:p-12">
       {/* Logo Section */}
       <div className="mb-10 flex flex-col items-center justify-center">
-        <Image
-          src="/images/admin-logo.png"
-          alt={`${siteConfig.name} Logo`}
-          width={96}
-          height={96}
-          priority
-          className="mb-6 h-24 w-24 object-contain"
-        />
-        <h1 className="text-center font-headline-md text-headline-md text-primary">
-          {siteConfig.name}
-        </h1>
+        <Link
+          href="/"
+          aria-label={`Go to ${siteConfig.name} home page`}
+          className="group flex flex-col items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Image
+            src="/images/admin-logo.png"
+            alt={`${siteConfig.name} Logo`}
+            width={96}
+            height={96}
+            priority
+            className="mb-6 h-24 w-24 object-contain transition-transform duration-200 group-hover:scale-105"
+          />
+          <h1 className="text-center font-headline-md text-headline-md text-primary transition-opacity group-hover:opacity-85">
+            {siteConfig.name}
+          </h1>
+        </Link>
         <p className="mt-2 text-center font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">
           Secure Admin Access
         </p>

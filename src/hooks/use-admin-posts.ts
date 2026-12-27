@@ -9,10 +9,32 @@ import {
   type UpdatePostStatusResponse,
 } from "@/schemas/approvals";
 import {
+  dashboardOverviewSchema,
+  type DashboardOverviewData,
+  type DashboardStatusFilter,
+} from "@/schemas/dashboard";
+import {
   createPostResponseSchema,
   type CreatePostInput,
   type CreatePostResponse,
 } from "@/schemas/post";
+
+async function fetchDashboard(
+  statusFilter: DashboardStatusFilter
+): Promise<DashboardOverviewData> {
+  const response = await fetch(
+    `/api/admin/dashboard?status=${encodeURIComponent(statusFilter)}`
+  );
+  const json: unknown = await response.json();
+  if (!response.ok) {
+    const message =
+      typeof json === "object" && json !== null && "error" in json
+        ? String((json as { error: unknown }).error)
+        : "Failed to load dashboard overview.";
+    throw new Error(message);
+  }
+  return dashboardOverviewSchema.parse(json);
+}
 
 async function submitPost(input: CreatePostInput): Promise<CreatePostResponse> {
   const response = await fetch("/api/admin/posts", {
@@ -31,6 +53,46 @@ async function submitPost(input: CreatePostInput): Promise<CreatePostResponse> {
   }
 
   return createPostResponseSchema.parse(json);
+}
+
+async function patchPost(params: {
+  id: string;
+  input: CreatePostInput;
+}): Promise<CreatePostResponse> {
+  const response = await fetch(
+    `/api/admin/posts/${encodeURIComponent(params.id)}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params.input),
+    }
+  );
+
+  const json: unknown = await response.json();
+  if (!response.ok) {
+    const message =
+      typeof json === "object" && json !== null && "error" in json
+        ? String((json as { error: unknown }).error)
+        : "Failed to update publication.";
+    throw new Error(message);
+  }
+
+  return createPostResponseSchema.parse(json);
+}
+
+async function deletePostRequest(id: string): Promise<void> {
+  const response = await fetch(
+    `/api/admin/posts/${encodeURIComponent(id)}`,
+    { method: "DELETE" }
+  );
+  if (!response.ok) {
+    const json: unknown = await response.json();
+    const message =
+      typeof json === "object" && json !== null && "error" in json
+        ? String((json as { error: unknown }).error)
+        : "Failed to delete publication.";
+    throw new Error(message);
+  }
 }
 
 async function fetchApprovals(page: number): Promise<PendingApprovalsResponse> {
@@ -71,6 +133,17 @@ async function patchPostStatus(params: {
   return updatePostStatusResponseSchema.parse(json);
 }
 
+export function useDashboardOverview(
+  statusFilter: DashboardStatusFilter,
+  initialData?: DashboardOverviewData
+) {
+  return useQuery({
+    queryKey: ["admin-dashboard", statusFilter],
+    queryFn: () => fetchDashboard(statusFilter),
+    initialData,
+  });
+}
+
 export function useCreatePost() {
   const queryClient = useQueryClient();
 
@@ -79,6 +152,33 @@ export function useCreatePost() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
       queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+}
+
+export function useUpdatePost() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: patchPost,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    },
+  });
+}
+
+export function useDeletePost() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deletePostRequest,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
     },
   });
 }
@@ -101,6 +201,7 @@ export function useUpdatePostStatus() {
     mutationFn: patchPostStatus,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });

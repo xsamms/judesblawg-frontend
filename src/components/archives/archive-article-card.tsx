@@ -38,6 +38,7 @@ export function ArchiveArticleCard({
             src={post.coverImageUrl}
             publicId={post.cloudinaryPublicId}
             mediaType={post.mediaType}
+            variant={isList ? "archiveList" : "archiveGrid"}
             alt={post.coverImageAlt ?? post.title}
             fill
             sizes={

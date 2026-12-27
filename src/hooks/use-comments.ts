@@ -71,6 +71,7 @@ export function useCreateComment(slug: string) {
         );
       } else {
         queryClient.invalidateQueries({ queryKey: commentsKey(slug) });
+        queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
       }
     },
   });

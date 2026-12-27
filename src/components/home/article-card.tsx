@@ -20,6 +20,7 @@ export function ArticleCard({ post }: ArticleCardProps) {
               src={post.coverImageUrl}
               publicId={post.cloudinaryPublicId}
               mediaType={post.mediaType}
+              variant="card"
               alt={post.coverImageAlt ?? post.title}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 360px"

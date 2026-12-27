@@ -1,33 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { useDashboardOverview } from "@/hooks/use-admin-posts";
+import { cn } from "@/lib/cn";
 import type {
   DashboardOverviewData,
-  DashboardPostStatus,
-} from "@/data/seed-admin";
-import { cn } from "@/lib/cn";
+  DashboardStatusFilter,
+} from "@/schemas/dashboard";
+import type { PostStatus } from "@/schemas/post";
 
 interface DashboardOverviewProps {
-  data: DashboardOverviewData;
+  initialData: DashboardOverviewData;
 }
 
-const STATUS_BADGE_STYLES: Record<DashboardPostStatus, string> = {
-  "Pending Review": "bg-primary-fixed text-on-primary-fixed-variant",
-  Published: "bg-surface-container-highest text-on-surface",
-  Draft: "border border-outline text-on-surface-variant",
+const STATUS_LABELS: Record<PostStatus, string> = {
+  pending_review: "Pending Review",
+  published: "Published",
+  draft: "Draft",
+  archived: "Archived",
 };
 
-export function DashboardOverview({ data }: DashboardOverviewProps) {
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | DashboardPostStatus
-  >("all");
+const STATUS_BADGE_STYLES: Record<PostStatus, string> = {
+  pending_review: "bg-primary-fixed text-on-primary-fixed-variant",
+  published: "bg-surface-container-highest text-on-surface",
+  draft: "border border-outline text-on-surface-variant",
+  archived: "border border-surface-dim text-secondary",
+};
 
-  const filteredPublications =
-    statusFilter === "all"
-      ? data.publications
-      : data.publications.filter((item) => item.status === statusFilter);
+export function DashboardOverview({ initialData }: DashboardOverviewProps) {
+  const [statusFilter, setStatusFilter] =
+    useState<DashboardStatusFilter>("all");
+
+  const { data, isFetching, error, refetch } = useDashboardOverview(
+    statusFilter,
+    statusFilter === initialData.statusFilter ? initialData : undefined
+  );
+
+  const current = data ?? initialData;
 
   return (
     <div className="mx-auto max-w-container-max px-margin-mobile py-8 md:px-gutter lg:py-12">
@@ -46,7 +57,19 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
           </p>
         </div>
 
-        <div className="shrink-0">
+        <div className="flex shrink-0 items-center gap-3">
+          <button
+            type="button"
+            disabled={isFetching}
+            onClick={() => void refetch()}
+            className="inline-flex cursor-pointer items-center gap-2 border border-on-surface px-4 py-3.5 font-label-caps text-label-caps text-on-surface transition-colors hover:bg-surface-container disabled:opacity-60"
+          >
+            <RefreshCw
+              className={cn("h-4 w-4", isFetching && "animate-spin")}
+            />
+            <span>Refresh</span>
+          </button>
+
           <Link
             href="/admin/posts/new"
             className="inline-flex items-center justify-center gap-2 bg-primary-container px-6 py-3.5 font-label-caps text-label-caps text-on-primary transition-colors hover:bg-primary"
@@ -56,7 +79,26 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
         </div>
       </header>
 
-      {/* 2) 4-Column KPI Metrics Row */}
+      {error && (
+        <div
+          role="alert"
+          className="mt-6 border border-error bg-error-container px-5 py-4 font-body-md text-body-md text-on-error-container"
+        >
+          {error.message}
+        </div>
+      )}
+
+      {!current.databaseConfigured && (
+        <div
+          role="status"
+          className="mt-6 border border-on-surface bg-surface-container-low px-5 py-4 font-body-md text-body-md text-on-surface"
+        >
+          Database is not configured. Set <code>DATABASE_URL</code> in your
+          environment to view live editorial metrics.
+        </div>
+      )}
+
+      {/* 2) 4-Column Live KPI Metrics Row */}
       <section
         aria-label="Key Performance Indicators"
         className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4"
@@ -73,10 +115,10 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
           </div>
           <div className="mt-4">
             <p className="font-display-lg text-display-lg text-on-surface">
-              {data.kpis.publishedBriefs}
+              {current.kpis.publishedBriefs}
             </p>
             <p className="mt-1 font-body-md text-body-md text-on-surface-variant">
-              {data.kpis.publishedDelta}
+              +{current.kpis.publishedThisMonth} this month
             </p>
           </div>
         </div>
@@ -93,10 +135,12 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
           </div>
           <div className="mt-4">
             <p className="font-display-lg text-display-lg text-primary">
-              {data.kpis.pendingApprovals}
+              {current.kpis.pendingApprovals}
             </p>
             <p className="mt-1 font-body-md text-body-md text-on-surface-variant">
-              Awaiting Chief Editor
+              {current.kpis.pendingApprovals === 0
+                ? "Queue is clear"
+                : "Awaiting editorial review"}
             </p>
           </div>
         </div>
@@ -104,7 +148,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
         <div className="flex flex-col justify-between border border-on-surface bg-surface-container-lowest p-6">
           <div className="flex items-center justify-between">
             <span className="font-label-caps text-label-caps text-on-surface-variant">
-              Active Contributors
+              Active Staff
             </span>
             <span
               aria-hidden="true"
@@ -113,10 +157,13 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
           </div>
           <div className="mt-4">
             <p className="font-display-lg text-display-lg text-on-surface">
-              {data.kpis.activeContributors}
+              {current.kpis.activeStaff}
             </p>
             <p className="mt-1 font-body-md text-body-md text-on-surface-variant">
-              Across {data.kpis.practiceAreasCount} practice areas
+              Across {current.kpis.practiceAreasCount}{" "}
+              {current.kpis.practiceAreasCount === 1
+                ? "practice area"
+                : "practice areas"}
             </p>
           </div>
         </div>
@@ -124,7 +171,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
         <div className="flex flex-col justify-between border border-on-surface bg-surface-container-lowest p-6">
           <div className="flex items-center justify-between">
             <span className="font-label-caps text-label-caps text-on-surface-variant">
-              Monthly Readership
+              Subscribers
             </span>
             <span
               aria-hidden="true"
@@ -133,10 +180,12 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
           </div>
           <div className="mt-4">
             <p className="font-display-lg text-display-lg text-on-surface">
-              {data.kpis.monthlyReadership}
+              {current.kpis.newsletterSubscribers}
             </p>
             <p className="mt-1 font-body-md text-body-md text-on-surface-variant">
-              {data.kpis.readershipDelta}
+              +{current.kpis.subscribersThisMonth} this month •{" "}
+              {current.kpis.commentsCount}{" "}
+              {current.kpis.commentsCount === 1 ? "comment" : "comments"}
             </p>
           </div>
         </div>
@@ -158,22 +207,26 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                 aria-label="Filter by status"
                 value={statusFilter}
                 onChange={(event) =>
-                  setStatusFilter(
-                    event.target.value as "all" | DashboardPostStatus
-                  )
+                  setStatusFilter(event.target.value as DashboardStatusFilter)
                 }
                 className="border border-on-surface bg-surface px-3 py-2 font-label-caps text-label-caps text-on-surface focus:border-primary-container focus:outline-none focus:ring-0"
               >
                 <option value="all">ALL STATUSES</option>
-                <option value="Published">PUBLISHED</option>
-                <option value="Pending Review">PENDING REVIEW</option>
-                <option value="Draft">DRAFT</option>
+                <option value="published">PUBLISHED</option>
+                <option value="pending_review">PENDING REVIEW</option>
+                <option value="draft">DRAFT</option>
+                <option value="archived">ARCHIVED</option>
               </select>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+            <table
+              className={cn(
+                "w-full border-collapse text-left",
+                isFetching && "opacity-75 transition-opacity"
+              )}
+            >
               <thead>
                 <tr className="border-b border-on-surface bg-surface-container-low">
                   <th className="px-6 py-3.5 font-label-caps text-label-caps text-on-surface">
@@ -197,17 +250,19 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-container-high">
-                {filteredPublications.length === 0 ? (
+                {current.publications.length === 0 ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-6 py-8 text-center font-body-md text-body-md text-on-surface-variant"
+                      className="px-6 py-10 text-center font-body-md text-body-md text-on-surface-variant"
                     >
-                      No publications match this status filter.
+                      {statusFilter === "all"
+                        ? "No publications found in the database yet."
+                        : "No publications match this status filter."}
                     </td>
                   </tr>
                 ) : (
-                  filteredPublications.map((item) => (
+                  current.publications.map((item) => (
                     <tr
                       key={item.id}
                       className="transition-colors hover:bg-surface-container-low"
@@ -232,7 +287,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                             STATUS_BADGE_STYLES[item.status]
                           )}
                         >
-                          {item.status}
+                          {STATUS_LABELS[item.status]}
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-4 font-body-md text-body-md text-on-surface-variant">
@@ -240,17 +295,19 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                       </td>
                       <td className="whitespace-nowrap px-6 py-4 text-right">
                         <Link
-                          href="/admin/posts/new"
+                          href={`/admin/posts/${item.id}/edit`}
                           className="mr-3 font-label-caps text-label-caps text-primary hover:underline"
                         >
                           Edit
                         </Link>
-                        <Link
-                          href={`/articles/${item.slug}`}
-                          className="font-label-caps text-label-caps text-on-surface hover:underline"
-                        >
-                          View
-                        </Link>
+                        {item.status === "published" && (
+                          <Link
+                            href={`/articles/${item.slug}`}
+                            className="font-label-caps text-label-caps text-on-surface hover:underline"
+                          >
+                            View
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -260,7 +317,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
           </div>
         </section>
 
-        {/* 4) Compact Quick Actions & Editorial Activity Panel */}
+        {/* 4) Compact Quick Actions & Live Editorial Activity Panel */}
         <aside className="flex flex-col gap-6 xl:col-span-4">
           {/* Quick Actions */}
           <div className="border border-on-surface bg-surface-container-lowest p-6">
@@ -280,7 +337,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                     REVIEW QUEUE
                   </p>
                   <p className="mt-0.5 font-body-md text-body-md font-semibold text-on-surface">
-                    Pending Approvals ({data.kpis.pendingApprovals})
+                    Pending Approvals ({current.kpis.pendingApprovals})
                   </p>
                 </div>
                 <ArrowRight
@@ -298,7 +355,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                     TAXONOMY
                   </p>
                   <p className="mt-0.5 font-body-md text-body-md font-semibold text-on-surface">
-                    Manage Categories
+                    Manage Categories ({current.kpis.practiceAreasCount})
                   </p>
                 </div>
                 <ArrowRight
@@ -316,7 +373,7 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
                     CONTRIBUTORS
                   </p>
                   <p className="mt-0.5 font-body-md text-body-md font-semibold text-on-surface">
-                    Manage Staff &amp; Roles
+                    Manage Staff &amp; Roles ({current.kpis.activeStaff})
                   </p>
                 </div>
                 <ArrowRight
@@ -327,34 +384,45 @@ export function DashboardOverview({ data }: DashboardOverviewProps) {
             </div>
           </div>
 
-          {/* Editorial Activity */}
+          {/* Live Editorial Activity */}
           <div className="border border-on-surface bg-surface-container-low p-6">
             <h3 className="border-b border-on-surface pb-3 font-label-caps text-label-caps text-on-surface">
               Editorial Activity
             </h3>
 
-            <ul className="mt-4 space-y-4">
-              {data.activity.map((entry) => (
-                <li key={entry.id} className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "mt-2 h-1.5 w-1.5 shrink-0",
-                      entry.highlight ? "bg-primary-container" : "bg-on-surface"
-                    )}
-                  />
-                  <div>
-                    <p className="font-body-md text-body-md text-on-surface">
-                      <span className="font-semibold">{entry.actor}</span>{" "}
-                      {entry.action}
-                    </p>
-                    <p className="mt-1 font-label-caps text-label-caps text-on-surface-variant">
-                      {entry.timestamp}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            {current.activity.length === 0 ? (
+              <p className="mt-4 font-body-md text-body-md text-on-surface-variant">
+                No recent editorial activity recorded yet.
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-4">
+                {current.activity.map((entry) => (
+                  <li key={entry.id} className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mt-2 h-1.5 w-1.5 shrink-0",
+                        entry.highlight
+                          ? "bg-primary-container"
+                          : "bg-on-surface"
+                      )}
+                    />
+                    <div>
+                      <p className="font-body-md text-body-md text-on-surface">
+                        <span className="font-semibold">{entry.actor}</span>{" "}
+                        {entry.action}
+                      </p>
+                      <p
+                        suppressHydrationWarning
+                        className="mt-1 font-label-caps text-label-caps text-on-surface-variant"
+                      >
+                        {entry.timestamp}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </aside>
       </div>

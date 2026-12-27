@@ -116,6 +116,7 @@
     color-scheme: light;
     background-color: var(--color-surface);
     color: var(--color-on-surface);
+    scroll-behavior: smooth;
   }
 }
 
@@ -183,6 +184,86 @@
   text-decoration: underline;
 }
 
+.editorial-content h3 {
+  font-family: var(--font-libre-caslon-text), "Libre Caslon Text", Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.editorial-content hr {
+  border: 0;
+  border-top: 1px solid var(--color-on-surface);
+  margin: 2.5rem 0;
+}
+
+.editorial-content figure {
+  margin: 2rem 0;
+}
+
+.editorial-content img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-on-surface);
+  display: block;
+}
+
+.editorial-content figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-on-surface-variant);
+  font-style: italic;
+}
+
+.editorial-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.75rem 0;
+  font-size: 0.95rem;
+  background-color: var(--color-surface-container-lowest);
+}
+
+.editorial-content th,
+.editorial-content td {
+  border: 1px solid var(--color-on-surface);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.editorial-content thead th {
+  background-color: var(--color-surface-container-low);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+.editorial-content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background-color: var(--color-surface-container);
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--color-surface-dim);
+}
+
+.editorial-content pre {
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--color-on-surface);
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.editorial-content pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
 .rich-editor[data-empty="true"]::before {
   content: attr(data-placeholder);
   color: var(--color-surface-dim);
@@ -207,6 +288,14 @@
   margin: 0.75rem 0;
 }
 
+.rich-editor h3 {
+  font-family: var(--font-libre-caslon-text), "Libre Caslon Text", Georgia, serif;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  margin: 0.65rem 0;
+}
+
 .rich-editor blockquote {
   border-left: 2px solid var(--color-primary);
   padding-left: 1rem;
@@ -226,6 +315,62 @@
   list-style: decimal;
   padding-left: 1.5rem;
   margin: 0.5rem 0;
+}
+
+.rich-editor a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.rich-editor hr {
+  border: 0;
+  border-top: 1px solid var(--color-on-surface);
+  margin: 1.25rem 0;
+}
+
+.rich-editor figure {
+  margin: 1rem 0;
+}
+
+.rich-editor img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-on-surface);
+  display: block;
+}
+
+.rich-editor figcaption {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-on-surface-variant);
+  font-style: italic;
+}
+
+.rich-editor table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+
+.rich-editor th,
+.rich-editor td {
+  border: 1px solid var(--color-on-surface);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  min-width: 72px;
+}
+
+.rich-editor thead th {
+  background-color: var(--color-surface-container-low);
+  font-weight: 700;
+}
+
+.rich-editor code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  background-color: var(--color-surface-container);
+  padding: 0.05rem 0.3rem;
 }
 
 .hide-scrollbar::-webkit-scrollbar {

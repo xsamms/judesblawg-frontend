@@ -33,9 +33,9 @@ export const siteConfig = {
     {
       heading: "Legal",
       links: [
-        { label: "Privacy Policy", href: "/legal/privacy-policy" },
-        { label: "Terms of Service", href: "/legal/terms-of-service" },
-        { label: "Disclaimer", href: "/legal/disclaimer" },
+        { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: "Terms of Service", href: "/terms-of-service" },
+        { label: "Disclaimer", href: "/disclaimer" },
       ],
     },
     {
@@ -43,7 +43,7 @@ export const siteConfig = {
       links: [
         { label: "Newsletter", href: "/subscribe" },
         { label: "LinkedIn", href: "https://www.linkedin.com" },
-        { label: "Contact", href: "/subscribe#contact" },
+        { label: "Contact", href: "/contact" },
       ],
     },
   ] satisfies FooterLinkGroup[],

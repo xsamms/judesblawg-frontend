@@ -22,6 +22,7 @@ export function CommentsSection({
 }: CommentsSectionProps) {
   const [authorName, setAuthorName] = useState("");
   const [content, setContent] = useState("");
+  const [website, setWebsite] = useState("");
   const [replyingTo, setReplyingTo] = useState<Comment | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -41,15 +42,25 @@ export function CommentsSection({
     }
   }
 
+  // Sort replies oldest-first so threaded exchanges read chronologically.
+  for (const replies of repliesByParent.values()) {
+    replies.sort(
+      (a, b) =>
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+    );
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setValidationError(null);
     setStatusMessage(null);
+    createComment.reset();
 
     const parsed = createCommentSchema.safeParse({
       authorName: authorName.trim() || undefined,
       content,
       parentId: replyingTo?.id ?? null,
+      website,
     });
 
     if (!parsed.success) {
@@ -62,6 +73,7 @@ export function CommentsSection({
     createComment.mutate(parsed.data, {
       onSuccess: (result) => {
         setContent("");
+        setWebsite("");
         setReplyingTo(null);
         setStatusMessage(
           result.mode === "preview"
@@ -74,11 +86,30 @@ export function CommentsSection({
 
   return (
     <section id="discourse" className="mb-12">
-      <h3 className="mb-6 border-b border-on-surface pb-2 font-headline-md text-headline-md text-on-surface">
-        Professional Discourse
-      </h3>
+      <div className="mb-6 flex items-baseline justify-between border-b border-on-surface pb-2">
+        <h3 className="font-headline-md text-headline-md text-on-surface">
+          Professional Discourse
+        </h3>
+        <span className="font-label-caps text-label-caps text-on-surface-variant">
+          {comments.length} {comments.length === 1 ? "Comment" : "Comments"}
+        </span>
+      </div>
 
       <form onSubmit={handleSubmit} className="mb-8" noValidate>
+        {/* Hidden honeypot field against automated spam bots */}
+        <div className="hidden" aria-hidden="true">
+          <label htmlFor="comment-website">Website</label>
+          <input
+            id="comment-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+          />
+        </div>
+
         {replyingTo && (
           <div className="mb-3 flex items-center justify-between border border-primary bg-surface-container-low px-3 py-2">
             <span className="font-label-caps text-label-caps text-primary">
@@ -105,6 +136,7 @@ export function CommentsSection({
           <input
             id="comment-author"
             type="text"
+            maxLength={80}
             value={authorName}
             onChange={(event) => setAuthorName(event.target.value)}
             placeholder="e.g., Kemi Ojo, Esq."
@@ -112,15 +144,22 @@ export function CommentsSection({
           />
         </div>
 
-        <label
-          htmlFor="comment"
-          className="mb-2 block font-label-caps text-label-caps text-on-surface"
-        >
-          Contribute to the discussion
-        </label>
+        <div className="mb-2 flex items-center justify-between">
+          <label
+            htmlFor="comment"
+            className="block font-label-caps text-label-caps text-on-surface"
+          >
+            Contribute to the discussion
+          </label>
+          <span className="text-xs text-on-surface-variant">
+            {content.length}/2000
+          </span>
+        </div>
+
         <textarea
           id="comment"
           rows={4}
+          maxLength={2000}
           value={content}
           onChange={(event) => setContent(event.target.value)}
           placeholder="Draft your response..."
@@ -151,7 +190,11 @@ export function CommentsSection({
             disabled={createComment.isPending}
             className="cursor-pointer rounded bg-primary px-6 py-2 font-label-caps text-label-caps text-on-primary transition-colors duration-200 hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {createComment.isPending ? "Submitting..." : "Submit Contribution"}
+            {createComment.isPending
+              ? "Submitting..."
+              : replyingTo
+                ? "Post Reply"
+                : "Submit Contribution"}
           </button>
         </div>
       </form>
@@ -174,8 +217,8 @@ export function CommentsSection({
                     : "border-l border-on-surface"
                 )}
               >
-                <div className="mb-2 flex items-center gap-3">
-                  <span className="font-body-md text-body-md font-bold">
+                <div className="mb-2 flex flex-wrap items-center gap-3">
+                  <span className="font-body-md text-body-md font-bold text-on-surface">
                     {comment.authorName}
                   </span>
                   <span
@@ -186,7 +229,7 @@ export function CommentsSection({
                   </span>
                 </div>
 
-                <p className="font-body-md text-body-md text-on-surface-variant">
+                <p className="whitespace-pre-line break-words font-body-md text-body-md text-on-surface-variant">
                   {comment.content}
                 </p>
 
@@ -208,8 +251,8 @@ export function CommentsSection({
                         key={reply.id}
                         className="border-l border-surface-dim py-1 pl-4"
                       >
-                        <div className="mb-1 flex items-center gap-3">
-                          <span className="font-body-md text-body-md font-bold">
+                        <div className="mb-1 flex flex-wrap items-center gap-3">
+                          <span className="font-body-md text-body-md font-bold text-on-surface">
                             {reply.authorName}
                           </span>
                           <span
@@ -219,7 +262,7 @@ export function CommentsSection({
                             {formatRelativeTime(reply.createdAt)}
                           </span>
                         </div>
-                        <p className="font-body-md text-body-md text-on-surface-variant">
+                        <p className="whitespace-pre-line break-words font-body-md text-body-md text-on-surface-variant">
                           {reply.content}
                         </p>
                       </div>

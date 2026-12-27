@@ -56,6 +56,8 @@ model Post {
   cloudinaryPublicId String?    @map("cloudinary_public_id")
   mediaType          MediaType  @default(image) @map("media_type")
   isFeatured         Boolean    @default(false) @map("is_featured")
+  wasFeatured        Boolean    @default(false) @map("was_featured")
+  featuredAt         DateTime?  @map("featured_at")
   isTopBrief         Boolean    @default(false) @map("is_top_brief")
   topBriefRank       Int?       @map("top_brief_rank")
   tags               String[]   @default([])
@@ -69,18 +71,36 @@ model Post {
   @@index([publishedAt(sort: Desc)])
   @@index([status])
   @@index([isFeatured])
+  @@index([wasFeatured])
   @@index([isTopBrief, topBriefRank])
   @@map("posts")
 }
 
 model NewsletterSubscriber {
-  id           String           @id @default(uuid()) @db.Uuid
-  email        String           @unique
-  fullName     String?          @map("full_name")
-  status       SubscriberStatus @default(active)
-  subscribedAt DateTime         @default(now()) @map("subscribed_at")
+  id               String           @id @default(uuid()) @db.Uuid
+  email            String           @unique
+  fullName         String?          @map("full_name")
+  professionalRole String?          @map("professional_role")
+  practiceAreas    String[]         @default([]) @map("practice_areas")
+  cadence          String?          @default("Weekly Digest (Every Monday)")
+  status           SubscriberStatus @default(active)
+  subscribedAt     DateTime         @default(now()) @map("subscribed_at")
+  updatedAt        DateTime         @default(now()) @updatedAt @map("updated_at")
 
   @@map("newsletter_subscribers")
+}
+
+model ContactMessage {
+  id          String   @id @default(uuid()) @db.Uuid
+  fullName    String   @map("full_name")
+  email       String
+  inquiryType String   @map("inquiry_type")
+  message     String
+  status      String   @default("new")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("contact_messages")
 }
 
 model Comment {

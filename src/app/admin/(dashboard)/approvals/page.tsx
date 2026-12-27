@@ -5,6 +5,8 @@ import { ApprovalsQueue } from "@/components/admin/approvals-queue";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPendingApprovalsData } from "@/services/admin.service";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Pending Approvals — Admin",
   description: "Review and authorize draft submissions for publication.",

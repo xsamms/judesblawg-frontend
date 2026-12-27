@@ -83,11 +83,12 @@ async function ArticleContent({ params }: ArticlePageProps) {
 
           {/* Featured Media (Cloudinary image or video) */}
           {(post.coverImageUrl || post.cloudinaryPublicId) && (
-            <div className="relative mb-10 h-80 w-full overflow-hidden border border-on-surface bg-surface-container-high">
+            <div className="relative mb-10 aspect-[16/9] w-full overflow-hidden border border-on-surface bg-surface-container-high">
               <CloudinaryMedia
                 src={post.coverImageUrl}
                 publicId={post.cloudinaryPublicId}
                 mediaType={post.mediaType}
+                variant="hero"
                 alt={post.coverImageAlt ?? post.title}
                 fill
                 sizes="(max-width: 1024px) 100vw, 760px"

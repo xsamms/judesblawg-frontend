@@ -87,6 +87,7 @@ export async function POST(request: NextRequest) {
 
     revalidatePath("/");
     revalidatePath("/archives");
+    revalidatePath("/categories");
     revalidatePath("/admin/categories");
     revalidatePath("/admin/posts/new");
 

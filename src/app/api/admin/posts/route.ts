@@ -5,6 +5,7 @@ import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPrismaClient } from "@/lib/prisma";
 import { sanitizeRichText, stripHtmlToText } from "@/lib/sanitize";
 import { buildExcerptFromContent, slugify } from "@/lib/slug";
+import { resolveStaffPermissions } from "@/schemas/permissions";
 import { createPostSchema } from "@/schemas/post";
 
 export async function POST(request: NextRequest) {
@@ -47,8 +48,9 @@ export async function POST(request: NextRequest) {
   const data = parsed.data;
   const sanitizedContent = sanitizeRichText(data.content);
   const plainText = stripHtmlToText(sanitizedContent);
+  const hasEmbeddedImage = /<img\b/i.test(sanitizedContent);
 
-  if (plainText.length < 20) {
+  if (plainText.length < 20 && !hasEmbeddedImage) {
     return NextResponse.json(
       { error: "Please write at least 20 characters of brief content." },
       { status: 400 }
@@ -56,12 +58,18 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const category = await prisma.category.findFirst({
-      where: {
-        OR: [{ id: data.categoryId }, { slug: data.categoryId }],
-      },
-      select: { id: true, slug: true },
-    });
+    const [category, dbUser] = await Promise.all([
+      prisma.category.findFirst({
+        where: {
+          OR: [{ id: data.categoryId }, { slug: data.categoryId }],
+        },
+        select: { id: true, slug: true },
+      }),
+      prisma.adminUser.findUnique({
+        where: { id: admin.id },
+        select: { role: true, permissions: true },
+      }),
+    ]);
 
     if (!category) {
       return NextResponse.json(
@@ -70,24 +78,47 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const baseSlug = slugify(data.title) || `brief-${Date.now()}`;
-    let slug = baseSlug;
-    let suffix = 2;
-    while (await prisma.post.findUnique({ where: { slug }, select: { id: true } })) {
-      slug = `${baseSlug}-${suffix}`;
-      suffix += 1;
+    const customSlug = data.slug ? slugify(data.slug) : "";
+    let slug = customSlug || slugify(data.title) || `brief-${Date.now()}`;
+
+    if (customSlug) {
+      const conflict = await prisma.post.findUnique({
+        where: { slug },
+        select: { id: true },
+      });
+      if (conflict) {
+        return NextResponse.json(
+          {
+            error: `The slug "/articles/${slug}" is already in use. Please edit the SEO URL slug.`,
+          },
+          { status: 409 }
+        );
+      }
+    } else {
+      const baseSlug = slug;
+      let suffix = 2;
+      while (
+        await prisma.post.findUnique({ where: { slug }, select: { id: true } })
+      ) {
+        slug = `${baseSlug}-${suffix}`;
+        suffix += 1;
+      }
     }
 
-    // Contributors cannot publish directly; route them to the review queue.
+    // Honor per-staff publishArticles permission when stored in DB.
+    const permissions = dbUser
+      ? resolveStaffPermissions(dbUser.role, dbUser.permissions)
+      : resolveStaffPermissions(admin.role, null);
+
     const effectiveStatus =
-      data.status === "published" && admin.role === "CONTRIBUTOR"
+      data.status === "published" && !permissions.publishArticles
         ? "pending_review"
         : data.status;
 
     const excerpt =
       data.excerpt && data.excerpt.length > 0
         ? data.excerpt
-        : buildExcerptFromContent(plainText);
+        : buildExcerptFromContent(plainText || data.title);
 
     const created = await prisma.post.create({
       data: {
@@ -95,13 +126,16 @@ export async function POST(request: NextRequest) {
         title: data.title,
         excerpt,
         content: sanitizedContent,
-        authorName: admin.fullName,
+        authorName: data.authorName || admin.fullName,
         categoryId: category.id,
         tags: data.tags,
         coverImageUrl: data.coverImageUrl || null,
         coverImageAlt: data.coverImageAlt || data.title,
         cloudinaryPublicId: data.cloudinaryPublicId || null,
         mediaType: data.mediaType,
+        isFeatured: data.isFeatured,
+        wasFeatured: data.isFeatured,
+        featuredAt: data.isFeatured ? new Date() : null,
         status: effectiveStatus,
         publishedAt: new Date(),
       },
@@ -115,7 +149,11 @@ export async function POST(request: NextRequest) {
 
     revalidatePath("/");
     revalidatePath("/archives");
+    revalidatePath("/categories");
+    revalidatePath("/featured");
+    revalidatePath("/recent");
     revalidatePath(`/category/${category.slug}`);
+    revalidatePath(`/articles/${created.slug}`);
     revalidatePath("/admin");
     revalidatePath("/admin/approvals");
 

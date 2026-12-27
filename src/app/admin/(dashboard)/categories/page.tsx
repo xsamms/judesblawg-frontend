@@ -8,6 +8,8 @@ import {
   getAdminCategories,
 } from "@/services/categories.service";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Category Management — Admin",
   description:

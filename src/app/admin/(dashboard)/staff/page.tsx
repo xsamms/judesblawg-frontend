@@ -5,6 +5,8 @@ import { StaffDirectory } from "@/components/admin/staff-directory";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getStaffDirectory, STAFF_PAGE_SIZE } from "@/services/staff.service";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Manage Staff — Admin",
   description:

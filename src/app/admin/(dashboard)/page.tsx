@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DashboardOverview } from "@/components/admin/dashboard-overview";
+import { getCurrentAdmin } from "@/lib/auth/session";
 import { getDashboardOverviewData } from "@/services/admin.service";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Editorial Overview — Admin",
@@ -9,8 +13,13 @@ export const metadata: Metadata = {
 };
 
 async function DashboardContent() {
-  const data = await getDashboardOverviewData();
-  return <DashboardOverview data={data} />;
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    redirect("/admin/login");
+  }
+
+  const data = await getDashboardOverviewData("all");
+  return <DashboardOverview initialData={data} />;
 }
 
 export default function AdminDashboardPage() {

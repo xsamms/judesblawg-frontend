@@ -86,6 +86,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     revalidatePath("/");
     revalidatePath("/archives");
+    revalidatePath("/categories");
+    revalidatePath("/featured");
+    revalidatePath("/recent");
     revalidatePath(`/category/${existing.category.slug}`);
     revalidatePath(`/articles/${existing.slug}`);
     revalidatePath("/admin");

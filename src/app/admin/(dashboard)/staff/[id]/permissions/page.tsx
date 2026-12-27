@@ -8,6 +8,8 @@ import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPrismaClient } from "@/lib/prisma";
 import { resolveStaffPermissions } from "@/schemas/permissions";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Staff Permissions — Admin",
   description: "Configure granular editorial and user permissions for staff.",
