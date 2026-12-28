@@ -8,7 +8,7 @@ export interface CloudinaryTransformOptions {
   crop?: "fill" | "fit" | "scale" | "limit" | "thumb";
   gravity?: CloudinaryGravity;
   quality?: "auto" | number;
-  format?: "auto" | "webp" | "avif" | "mp4";
+  format?: "auto" | "webp" | "avif" | "jpg" | "mp4";
 }
 
 export type CloudinaryMediaVariant =
@@ -16,7 +16,8 @@ export type CloudinaryMediaVariant =
   | "card"
   | "archiveGrid"
   | "archiveList"
-  | "related";
+  | "related"
+  | "og";
 
 /**
  * Exact target renditions for every blog image display slot.
@@ -33,6 +34,7 @@ export const CLOUDINARY_MEDIA_PRESETS: Record<
   archiveGrid: { width: 720, height: 450, crop: "fill", gravity: "auto" }, // 16:10
   archiveList: { width: 576, height: 440, crop: "fill", gravity: "auto" }, // ~4:3
   related: { width: 520, height: 320, crop: "fill", gravity: "auto" }, // ~16:10
+  og: { width: 1200, height: 630, crop: "fill", gravity: "auto" }, // 1.91:1 Open Graph / WhatsApp
 };
 
 function serializeTransforms(options: CloudinaryTransformOptions): string {
@@ -89,4 +91,59 @@ export function applyCloudinaryTransformsToUrl(
   const tail = versionMatch ? versionMatch[1] : remainder;
 
   return `${prefix}${serializeTransforms(options)}/${tail}`;
+}
+
+function replaceExtensionWithJpg(path: string): string {
+  if (/\.[a-z0-9]+$/i.test(path)) {
+    return path.replace(/\.[a-z0-9]+$/i, ".jpg");
+  }
+  return `${path}.jpg`;
+}
+
+/**
+ * Builds a WhatsApp/Open Graph compatible 1200x630 JPEG URL for a post's
+ * featured image (or video poster frame). WhatsApp requires standard HTTPS
+ * JPEG/PNG images (it often ignores WebP, AVIF, and video files).
+ */
+export function buildOgImageUrl(options: {
+  src?: string | null;
+  publicId?: string | null;
+  mediaType?: MediaType;
+}): string | null {
+  const { src, publicId, mediaType = "image" } = options;
+  const preset = CLOUDINARY_MEDIA_PRESETS.og;
+  const baseTransform = serializeTransforms({
+    ...preset,
+    quality: "auto",
+    format: "jpg",
+  });
+  const transformSegment =
+    mediaType === "video" ? `so_0,${baseTransform}` : baseTransform;
+
+  if (publicId) {
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (cloudName) {
+      const resourceType = mediaType === "video" ? "video" : "image";
+      const cleanPublicId = replaceExtensionWithJpg(
+        publicId.replace(/^\/+/, "")
+      );
+      return `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/${resourceType}/upload/${transformSegment}/${cleanPublicId}`;
+    }
+  }
+
+  if (!src) return null;
+
+  if (src.includes("res.cloudinary.com/") && src.includes("/upload/")) {
+    const marker = "/upload/";
+    const idx = src.indexOf(marker);
+    const prefix = src.slice(0, idx + marker.length);
+    const remainder = src.slice(idx + marker.length);
+    const versionMatch = remainder.match(/(?:^|\/)(v\d+\/.+)$/);
+    const rawTail = versionMatch ? versionMatch[1] : remainder;
+    const isVideoUrl = prefix.includes("/video/upload/") || mediaType === "video";
+    const videoSegment = isVideoUrl ? `so_0,${baseTransform}` : transformSegment;
+    return `${prefix}${videoSegment}/${replaceExtensionWithJpg(rawTail)}`;
+  }
+
+  return src;
 }

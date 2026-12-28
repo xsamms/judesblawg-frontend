@@ -8,6 +8,8 @@ import { CommentsSection } from "@/components/article/comments-section";
 import { RelatedArticles } from "@/components/article/related-articles";
 import { ShareInsight } from "@/components/article/share-insight";
 import { CloudinaryMedia } from "@/components/media/cloudinary-media";
+import { siteConfig } from "@/config/site";
+import { buildOgImageUrl } from "@/lib/cloudinary/client";
 import { formatFullDate } from "@/lib/format";
 import { getCommentsByPostSlug } from "@/services/comments.service";
 import {
@@ -39,9 +41,55 @@ export async function generateMetadata({
   if (!post) {
     return { title: "Article Not Found" };
   }
+  const ogImageUrl = buildOgImageUrl({
+    src: post.coverImageUrl,
+    publicId: post.cloudinaryPublicId,
+    mediaType: post.mediaType,
+  });
+
+  const hasFeaturedMedia = Boolean(ogImageUrl);
+  const resolvedImageUrl = ogImageUrl ?? siteConfig.logoPath;
+  const isJpeg =
+    hasFeaturedMedia &&
+    (resolvedImageUrl.includes("f_jpg") || /\.jpe?g(\?|$)/i.test(resolvedImageUrl));
+  const isPng = /\.png(\?|$)/i.test(resolvedImageUrl);
+  const imageAlt = post.coverImageAlt ?? post.title;
+  const articlePath = `/articles/${post.slug}`;
+
+  const ogImage = {
+    url: resolvedImageUrl,
+    ...(resolvedImageUrl.startsWith("https://")
+      ? { secureUrl: resolvedImageUrl }
+      : {}),
+    width: hasFeaturedMedia ? 1200 : 512,
+    height: hasFeaturedMedia ? 630 : 512,
+    alt: imageAlt,
+    ...(isJpeg ? { type: "image/jpeg" } : isPng ? { type: "image/png" } : {}),
+  };
+
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: {
+      canonical: articlePath,
+    },
+    openGraph: {
+      type: "article",
+      url: articlePath,
+      siteName: siteConfig.name,
+      title: post.title,
+      description: post.excerpt,
+      publishedTime: post.publishedAt,
+      authors: [post.authorName],
+      section: post.category.name,
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      images: [resolvedImageUrl],
+    },
   };
 }
 
