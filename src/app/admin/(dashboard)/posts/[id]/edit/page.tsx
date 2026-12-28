@@ -74,6 +74,7 @@ async function EditPostContent({ params }: EditPostPageProps) {
         cloudinaryPublicId: post.cloudinaryPublicId,
         mediaType: post.mediaType,
         isFeatured: post.isFeatured,
+        publishedAt: post.publishedAt.toISOString(),
       }}
     />
   );

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { StaffDirectory } from "@/components/admin/staff-directory";
 import { getCurrentAdmin } from "@/lib/auth/session";
+import { getAccessRequests } from "@/services/access-requests.service";
 import { getStaffDirectory, STAFF_PAGE_SIZE } from "@/services/staff.service";
 
 export const instant = false;
@@ -19,11 +20,15 @@ async function StaffContent() {
     redirect("/admin/login");
   }
 
-  const initialData = await getStaffDirectory(STAFF_PAGE_SIZE, 0);
+  const [initialData, accessRequests] = await Promise.all([
+    getStaffDirectory(STAFF_PAGE_SIZE, 0),
+    admin.role === "SUPER_ADMIN" ? getAccessRequests() : Promise.resolve([]),
+  ]);
 
   return (
     <StaffDirectory
       initialData={initialData}
+      initialAccessRequests={accessRequests}
       currentUserId={admin.id}
       currentUserRole={admin.role}
       pageSize={STAFF_PAGE_SIZE}

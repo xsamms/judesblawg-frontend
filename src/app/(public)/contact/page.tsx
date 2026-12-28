@@ -70,9 +70,11 @@ export default function ContactPage() {
                     Chambers &amp; Desk
                   </h3>
                   <p className="font-body-md text-body-md text-secondary">
-                    14 Adeola Odeku Street, Victoria Island
+                    Jude Igbanoi &amp; Associates.
                     <br />
-                    Lagos, Nigeria
+                    404, Ikorodu,
+                    <br />
+                    Ojota, Lagos
                   </p>
                 </div>
               </div>
@@ -87,10 +89,10 @@ export default function ContactPage() {
                     Editorial Desk
                   </h3>
                   <a
-                    href="mailto:editorial@judesblawg.com"
+                    href="mailto:Igbanoijude@gmail.com"
                     className="font-body-md text-body-md text-on-surface underline underline-offset-4 transition-colors hover:text-primary"
                   >
-                    editorial@judesblawg.com
+                    Igbanoijude@gmail.com
                   </a>
                   <p className="mt-1 font-body-md text-body-md text-secondary">
                     For case notes, articles, and legal commentary.
@@ -108,10 +110,10 @@ export default function ContactPage() {
                     Press &amp; Media
                   </h3>
                   <a
-                    href="mailto:press@judesblawg.com"
+                    href="mailto:Igbanoijude@gmail.com"
                     className="font-body-md text-body-md text-on-surface underline underline-offset-4 transition-colors hover:text-primary"
                   >
-                    press@judesblawg.com
+                    Igbanoijude@gmail.com
                   </a>
                   <p className="mt-1 font-body-md text-body-md text-secondary">
                     For syndication, speaking, and media citations.

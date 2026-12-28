@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AccessRequestsPanel } from "@/components/admin/access-requests-panel";
 import { StaffFormModal } from "@/components/admin/staff-form-modal";
 import {
   useCreateStaff,
@@ -19,11 +20,12 @@ import {
   useUpdateStaff,
 } from "@/hooks/use-admin-staff";
 import { cn } from "@/lib/cn";
-import type { AdminRole } from "@/schemas/auth";
+import type { AccessRequestItem, AdminRole } from "@/schemas/auth";
 import type { StaffListResponse, StaffMember } from "@/schemas/staff";
 
 interface StaffDirectoryProps {
   initialData: StaffListResponse;
+  initialAccessRequests?: AccessRequestItem[];
   currentUserId: string;
   currentUserRole: AdminRole;
   pageSize: number;
@@ -53,6 +55,7 @@ function formatLastLoginLabel(isoDate: string | null): string {
 
 export function StaffDirectory({
   initialData,
+  initialAccessRequests = [],
   currentUserId,
   currentUserRole,
   pageSize,
@@ -135,6 +138,10 @@ export function StaffDirectory({
         >
           {error?.message ?? updateStaff.error?.message ?? banner}
         </div>
+      )}
+
+      {canManage && initialAccessRequests.length > 0 && (
+        <AccessRequestsPanel initialRequests={initialAccessRequests} />
       )}
 
       {/* Staff List */}

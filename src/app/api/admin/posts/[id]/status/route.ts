@@ -69,12 +69,17 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: "Post not found." }, { status: 404 });
     }
 
+    const hasCustomDate =
+      existing.publishedAt.getTime() < existing.createdAt.getTime() - 5_000;
+
     const updated = await prisma.post.update({
       where: { id },
       data: {
         status: parsed.data.status,
         publishedAt:
-          parsed.data.status === "published" ? new Date() : existing.publishedAt,
+          parsed.data.status === "published" && !hasCustomDate
+            ? new Date()
+            : existing.publishedAt,
       },
       select: {
         id: true,

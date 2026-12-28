@@ -21,11 +21,19 @@ export function LatestPublications({ posts }: LatestPublicationsProps) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        {posts.map((post) => (
-          <ArticleCard key={post.id} post={post} />
-        ))}
-      </div>
+      {posts.length === 0 ? (
+        <div className="border border-on-surface bg-surface-bright p-8 text-center">
+          <p className="font-body-md text-body-md text-on-surface-variant">
+            No additional publications have been released yet.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          {posts.map((post) => (
+            <ArticleCard key={post.id} post={post} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

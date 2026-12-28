@@ -24,6 +24,11 @@ const adminEnvSchema = z.object({
   ADMIN_SESSION_SECRET: z.string().min(16).optional(),
 });
 
+const emailEnvSchema = z.object({
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(1).optional(),
+});
+
 function emptyToUndefined(value: string | undefined): string | undefined {
   if (!value || value.trim() === "") return undefined;
   return value.trim();
@@ -65,6 +70,18 @@ export function getAdminEnv() {
     ADMIN_NAME: emptyToUndefined(process.env.ADMIN_NAME),
     ADMIN_SESSION_SECRET: emptyToUndefined(process.env.ADMIN_SESSION_SECRET),
   });
+}
+
+export function getEmailEnv() {
+  return emailEnvSchema.parse({
+    RESEND_API_KEY: emptyToUndefined(process.env.RESEND_API_KEY),
+    EMAIL_FROM: emptyToUndefined(process.env.EMAIL_FROM),
+  });
+}
+
+export function isEmailConfigured(): boolean {
+  const env = getEmailEnv();
+  return Boolean(env.RESEND_API_KEY && env.EMAIL_FROM);
 }
 
 export function getServerEnv() {

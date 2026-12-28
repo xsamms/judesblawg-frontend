@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Globe, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, Calendar, Globe, RotateCcw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
@@ -31,6 +31,15 @@ export interface EditablePost {
   cloudinaryPublicId: string | null;
   mediaType: MediaType;
   isFeatured: boolean;
+  publishedAt?: string;
+}
+
+function toDateTimeLocalValue(value?: string | null): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const offsetMs = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
 }
 
 interface CreatePostFormProps {
@@ -83,6 +92,9 @@ export function CreatePostForm({
     initialPost?.coverImageAlt ?? ""
   );
   const [isFeatured, setIsFeatured] = useState(initialPost?.isFeatured ?? false);
+  const [publishedAt, setPublishedAt] = useState(() =>
+    toDateTimeLocalValue(initialPost?.publishedAt)
+  );
   const [validationError, setValidationError] = useState<string | null>(null);
   const [editorKey, setEditorKey] = useState(0);
 
@@ -128,6 +140,16 @@ export function CreatePostForm({
 
     const normalizedSlug = slug.trim().replace(/^-+|-+$/g, "");
 
+    let normalizedPublishedAt: string | undefined;
+    if (publishedAt.trim()) {
+      const parsedDate = new Date(publishedAt);
+      if (Number.isNaN(parsedDate.getTime())) {
+        setValidationError("Please enter a valid publication date and time.");
+        return;
+      }
+      normalizedPublishedAt = parsedDate.toISOString();
+    }
+
     const parsed = createPostSchema.safeParse({
       title,
       slug: normalizedSlug || undefined,
@@ -142,6 +164,7 @@ export function CreatePostForm({
       mediaType: artwork?.mediaType ?? "image",
       isFeatured,
       status: targetStatus,
+      publishedAt: normalizedPublishedAt,
     });
 
     if (!parsed.success) {
@@ -176,6 +199,7 @@ export function CreatePostForm({
         setArtwork(null);
         setCoverImageAlt("");
         setIsFeatured(false);
+        setPublishedAt("");
         setEditorKey((prev) => prev + 1);
         router.refresh();
       },
@@ -482,6 +506,42 @@ export function CreatePostForm({
                 <span className="text-right text-xs text-on-surface-variant">
                   {excerpt.length}/500
                 </span>
+              </div>
+
+              <div className="flex flex-col gap-2 border-t border-surface-dim pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="post-published-at"
+                    className="flex items-center gap-1.5 font-label-caps text-label-caps uppercase text-on-surface-variant"
+                  >
+                    <Calendar
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 text-primary"
+                    />
+                    Publish Date &amp; Time
+                  </label>
+                  {publishedAt && (
+                    <button
+                      type="button"
+                      onClick={() => setPublishedAt("")}
+                      className="cursor-pointer font-label-caps text-label-caps uppercase text-primary hover:underline"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="post-published-at"
+                  type="datetime-local"
+                  value={publishedAt}
+                  onChange={(event) => setPublishedAt(event.target.value)}
+                  className="w-full rounded-none border border-on-surface bg-transparent p-2 font-body-md text-body-md text-on-surface focus:border-primary-container focus:outline-none focus:ring-0"
+                />
+                <p className="text-xs text-on-surface-variant">
+                  {publishedAt
+                    ? "Saved using your local timezone. Select an earlier date to back-date."
+                    : "Leave blank to use the current date and time."}
+                </p>
               </div>
 
               <label className="mt-1 flex cursor-pointer items-center gap-2.5 border-t border-surface-dim pt-3 font-body-md text-body-md text-on-surface">

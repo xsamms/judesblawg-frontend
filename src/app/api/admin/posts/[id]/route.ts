@@ -157,8 +157,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
             : new Date()
           : existing.featuredAt,
         status: effectiveStatus,
-        publishedAt:
-          effectiveStatus === "published" && existing.status !== "published"
+        publishedAt: data.publishedAt
+          ? new Date(data.publishedAt)
+          : effectiveStatus === "published" && existing.status !== "published"
             ? new Date()
             : existing.publishedAt,
       },

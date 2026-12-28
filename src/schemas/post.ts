@@ -83,6 +83,14 @@ export const createPostSchema = z.object({
   mediaType: mediaTypeSchema.default("image"),
   isFeatured: z.boolean().default(false),
   status: z.enum(["draft", "pending_review", "published"]).default("draft"),
+  publishedAt: z
+    .string()
+    .trim()
+    .refine(
+      (val) => !Number.isNaN(Date.parse(val)),
+      "Please enter a valid publication date and time."
+    )
+    .optional(),
 });
 
 export const createPostResponseSchema = z.object({

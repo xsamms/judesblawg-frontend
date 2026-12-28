@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
         wasFeatured: data.isFeatured,
         featuredAt: data.isFeatured ? new Date() : null,
         status: effectiveStatus,
-        publishedAt: new Date(),
+        publishedAt: data.publishedAt ? new Date(data.publishedAt) : new Date(),
       },
       select: {
         id: true,

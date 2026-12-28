@@ -21,6 +21,7 @@ import type { AdminUser } from "@/schemas/auth";
 interface AdminShellProps {
   user: AdminUser;
   pendingApprovalsCount: number;
+  pendingAccessRequestsCount?: number;
   children: ReactNode;
 }
 
@@ -33,6 +34,7 @@ const ROLE_LABELS: Record<AdminUser["role"], string> = {
 export function AdminShell({
   user,
   pendingApprovalsCount,
+  pendingAccessRequestsCount = 0,
   children,
 }: AdminShellProps) {
   const pathname = usePathname();
@@ -63,7 +65,7 @@ export function AdminShell({
       label: "Manage Staff",
       href: "/admin/staff",
       icon: Users,
-      badge: null as number | null,
+      badge: user.role === "SUPER_ADMIN" ? pendingAccessRequestsCount : null,
     },
     {
       label: "Categories",

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 async function RecentUpdatesContent() {
-  const posts = await getRecentPublishedPosts(18);
+  const posts = await getRecentPublishedPosts(9);
 
   if (posts.length === 0) {
     return (

@@ -30,13 +30,15 @@ function signEnvPayload(payloadB64: string, secret: string): string {
   return createHmac("sha256", secret).update(payloadB64).digest("base64url");
 }
 
-function buildCookieOptions(expiresAt: Date) {
+function buildCookieOptions(expiresAt: Date, rememberMe: boolean) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    expires: expiresAt,
+    // Persistent cookie for 30 days when "Remember me" is checked;
+    // session cookie (clears when browser closes) otherwise, backed by a 24h DB expiry.
+    ...(rememberMe ? { expires: expiresAt } : {}),
   };
 }
 
@@ -51,20 +53,30 @@ export async function createDatabaseSession(
 
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashToken(token);
+  const now = new Date();
   const expiresAt = new Date(
-    Date.now() + (rememberMe ? THIRTY_DAYS_MS : ONE_DAY_MS)
+    now.getTime() + (rememberMe ? THIRTY_DAYS_MS : ONE_DAY_MS)
   );
 
-  await prisma.adminSession.create({
-    data: {
-      tokenHash,
-      userId,
-      expiresAt,
-    },
-  });
+  await Promise.all([
+    prisma.adminSession.deleteMany({
+      where: { userId, expiresAt: { lte: now } },
+    }),
+    prisma.adminSession.create({
+      data: {
+        tokenHash,
+        userId,
+        expiresAt,
+      },
+    }),
+  ]);
 
   const cookieStore = await cookies();
-  cookieStore.set(ADMIN_SESSION_COOKIE, token, buildCookieOptions(expiresAt));
+  cookieStore.set(
+    ADMIN_SESSION_COOKIE,
+    token,
+    buildCookieOptions(expiresAt, rememberMe)
+  );
 
   return { token, expiresAt };
 }
@@ -93,7 +105,7 @@ export async function createEnvSession(
   cookieStore.set(
     ADMIN_SESSION_COOKIE,
     cookieValue,
-    buildCookieOptions(expiresAt)
+    buildCookieOptions(expiresAt, rememberMe)
   );
 }
 
@@ -145,7 +157,14 @@ export async function getCurrentAdmin(): Promise<AdminUser | null> {
       include: { user: true },
     });
 
-    if (!session || session.expiresAt.getTime() <= Date.now()) {
+    if (!session) {
+      return null;
+    }
+
+    if (session.expiresAt.getTime() <= Date.now()) {
+      await prisma.adminSession
+        .delete({ where: { id: session.id } })
+        .catch(() => undefined);
       return null;
     }
 

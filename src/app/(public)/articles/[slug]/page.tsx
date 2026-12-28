@@ -22,6 +22,9 @@ interface ArticlePageProps {
 
 export async function generateStaticParams() {
   const { posts } = await getPosts({ limit: 50, offset: 0 });
+  if (posts.length === 0) {
+    return [{ slug: "__placeholder__" }];
+  }
   return posts.map((post) => ({ slug: post.slug }));
 }
 
@@ -29,6 +32,9 @@ export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "__placeholder__") {
+    return { title: "Article Not Found" };
+  }
   const post = await getPostBySlug(slug);
   if (!post) {
     return { title: "Article Not Found" };
@@ -41,6 +47,9 @@ export async function generateMetadata({
 
 async function ArticleContent({ params }: ArticlePageProps) {
   const { slug } = await params;
+  if (slug === "__placeholder__") {
+    notFound();
+  }
   const post = await getPostBySlug(slug);
 
   if (!post) {

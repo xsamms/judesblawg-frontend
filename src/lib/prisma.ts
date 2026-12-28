@@ -9,6 +9,9 @@ const SCHEMA_STAMP = [
   ...Object.keys(Prisma.PostScalarFieldEnum),
   ...Object.keys(Prisma.CommentScalarFieldEnum),
   ...Object.keys(Prisma.AdminUserScalarFieldEnum),
+  ...Object.keys(Prisma.AdminSessionScalarFieldEnum),
+  ...Object.keys(Prisma.PasswordResetTokenScalarFieldEnum),
+  ...Object.keys(Prisma.AccessRequestScalarFieldEnum),
   ...Object.keys(Prisma.NewsletterSubscriberScalarFieldEnum),
   ...Object.keys(Prisma.ContactMessageScalarFieldEnum),
 ]

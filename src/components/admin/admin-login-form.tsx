@@ -17,12 +17,10 @@ export function AdminLoginForm() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [infoNotice, setInfoNotice] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setValidationError(null);
-    setInfoNotice(null);
 
     const parsed = adminLoginSchema.safeParse({
       email,
@@ -138,23 +136,19 @@ export function AdminLoginForm() {
             />
             <label
               htmlFor="remember-me"
-              className="ml-2 block font-body-md text-body-md text-on-surface-variant"
+              title="Keep this browser signed in for 30 days"
+              className="ml-2 block cursor-pointer font-body-md text-body-md text-on-surface-variant"
             >
               Remember me
             </label>
           </div>
 
-          <button
-            type="button"
-            onClick={() =>
-              setInfoNotice(
-                "Password resets are managed by the Super Admin via environment or database seeding."
-              )
-            }
-            className="cursor-pointer font-label-caps text-label-caps text-primary transition-colors hover:text-primary-container"
+          <Link
+            href="/admin/forgot-password"
+            className="font-label-caps text-label-caps text-primary transition-colors hover:text-primary-container hover:underline"
           >
             Forgot Password?
-          </button>
+          </Link>
         </div>
 
         {(validationError || loginMutation.error) && (
@@ -163,15 +157,6 @@ export function AdminLoginForm() {
             className="border border-error bg-error-container px-4 py-3 font-body-md text-body-md text-on-error-container"
           >
             {validationError ?? loginMutation.error?.message}
-          </div>
-        )}
-
-        {infoNotice && (
-          <div
-            role="status"
-            className="border border-on-surface bg-surface-container-low px-4 py-3 font-body-md text-body-md text-on-surface"
-          >
-            {infoNotice}
           </div>
         )}
 
@@ -188,17 +173,12 @@ export function AdminLoginForm() {
 
         {/* Secondary Action */}
         <div className="pt-2">
-          <button
-            type="button"
-            onClick={() =>
-              setInfoNotice(
-                "Access is restricted to authorized editorial staff. Contact the Chief Editor to request an account."
-              )
-            }
-            className="flex w-full cursor-pointer justify-center rounded border border-on-surface bg-transparent px-4 py-3 font-label-caps text-label-caps uppercase tracking-widest text-on-surface transition-colors hover:bg-surface-container"
+          <Link
+            href="/admin/request-access"
+            className="flex w-full justify-center rounded border border-on-surface bg-transparent px-4 py-3 font-label-caps text-label-caps uppercase tracking-widest text-on-surface transition-colors hover:bg-surface-container"
           >
             Request Access
-          </button>
+          </Link>
         </div>
       </form>
 

@@ -44,36 +44,42 @@ export function EditorialSidebar({
         <h3 className="border-b border-on-surface pb-4 font-headline-md text-headline-md font-bold text-on-surface">
           Top Briefs
         </h3>
-        <div className="flex flex-col gap-6">
-          {topBriefs.map((brief, index) => {
-            const rank = String(brief.topBriefRank ?? index + 1).padStart(2, "0");
-            const isFirst = index === 0;
-            return (
-              <Link
-                key={brief.id}
-                href={`/articles/${brief.slug}`}
-                className="group flex items-start gap-4"
-              >
-                <span
-                  className={cn(
-                    "-mt-1 font-headline-md text-headline-md font-bold",
-                    isFirst ? "text-primary-container" : "text-surface-dim"
-                  )}
+        {topBriefs.length === 0 ? (
+          <p className="font-body-md text-body-md text-on-surface-variant">
+            Top briefs will appear here once articles are published.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-6">
+            {topBriefs.map((brief, index) => {
+              const rank = String(brief.topBriefRank ?? index + 1).padStart(2, "0");
+              const isFirst = index === 0;
+              return (
+                <Link
+                  key={brief.id}
+                  href={`/articles/${brief.slug}`}
+                  className="group flex items-start gap-4"
                 >
-                  {rank}
-                </span>
-                <div className="flex flex-col gap-1">
-                  <h4 className="font-body-md text-body-md font-bold text-on-surface transition-colors group-hover:text-primary">
-                    {brief.title}
-                  </h4>
-                  <span className="font-label-caps text-label-caps text-on-surface-variant">
-                    {brief.category.name} — {formatMonthYear(brief.publishedAt)}
+                  <span
+                    className={cn(
+                      "-mt-1 font-headline-md text-headline-md font-bold",
+                      isFirst ? "text-primary-container" : "text-surface-dim"
+                    )}
+                  >
+                    {rank}
                   </span>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+                  <div className="flex flex-col gap-1">
+                    <h4 className="font-body-md text-body-md font-bold text-on-surface transition-colors group-hover:text-primary">
+                      {brief.title}
+                    </h4>
+                    <span className="font-label-caps text-label-caps text-on-surface-variant">
+                      {brief.category.name} — {formatMonthYear(brief.publishedAt)}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
     </aside>
   );

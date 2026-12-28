@@ -188,13 +188,12 @@ export async function getFeaturedHistoryPosts(): Promise<FeaturedHistoryData> {
 
     return { currentFeatured, previouslyFeatured };
   } catch (err) {
-    console.error("Prisma getFeaturedHistoryPosts fallback:", err);
-    const featured = SEED_POSTS.filter((post) => post.isFeatured);
-    return { currentFeatured: featured, previouslyFeatured: [] };
+    console.error("Prisma getFeaturedHistoryPosts error:", err);
+    return { currentFeatured: [], previouslyFeatured: [] };
   }
 }
 
-export async function getRecentPublishedPosts(limit = 18): Promise<Post[]> {
+export async function getRecentPublishedPosts(limit = 9): Promise<Post[]> {
   const { posts } = await getPosts({ limit, offset: 0 });
   return posts;
 }
@@ -262,17 +261,17 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
       include: { category: true },
     });
     if (!row) {
-      return SEED_POSTS.find((post) => post.slug === slug) ?? null;
+      return null;
     }
     return mapPost(row);
   } catch (err) {
-    console.error("Prisma getPostBySlug fallback to seed:", err);
-    return SEED_POSTS.find((post) => post.slug === slug) ?? null;
+    console.error("Prisma getPostBySlug error:", err);
+    return null;
   }
 }
 
 export interface HomePageData {
-  featuredPost: Post;
+  featuredPost: Post | null;
   latestPosts: Post[];
   topBriefs: Post[];
   categories: Category[];
@@ -285,12 +284,24 @@ export async function getHomePageData(): Promise<HomePageData> {
     getCategories(),
   ]);
 
+  if (source === "database" && posts.length === 0) {
+    return {
+      featuredPost: null,
+      latestPosts: [],
+      topBriefs: [],
+      categories,
+      source,
+    };
+  }
+
   const featuredPost =
-    posts.find((post) => post.isFeatured) ?? posts[0] ?? SEED_POSTS[0];
+    posts.find((post) => post.isFeatured) ??
+    posts[0] ??
+    (source === "seed" ? SEED_POSTS[0] : null);
 
   const latestPosts = posts
-    .filter((post) => post.id !== featuredPost.id && !post.isTopBrief)
-    .slice(0, 4);
+    .filter((post) => post.id !== featuredPost?.id && !post.isTopBrief)
+    .slice(0, 6);
 
   const topBriefs = posts
     .filter((post) => post.isTopBrief)
@@ -299,14 +310,8 @@ export async function getHomePageData(): Promise<HomePageData> {
 
   return {
     featuredPost,
-    latestPosts:
-      latestPosts.length > 0
-        ? latestPosts
-        : SEED_POSTS.filter((p) => !p.isFeatured && !p.isTopBrief).slice(0, 4),
-    topBriefs:
-      topBriefs.length > 0
-        ? topBriefs
-        : SEED_POSTS.filter((p) => p.isTopBrief).slice(0, 3),
+    latestPosts,
+    topBriefs,
     categories,
     source,
   };
