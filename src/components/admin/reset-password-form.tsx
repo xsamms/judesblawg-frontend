@@ -94,7 +94,11 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   };
 
   return (
-    <div className="w-full max-w-md rounded border border-on-surface bg-surface-container-lowest p-8 shadow-sm sm:p-12">
+    <div className="relative w-full max-w-md overflow-hidden rounded-sm border border-gold/40 bg-surface-bright p-8 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.65)] sm:p-11">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-container via-gold to-primary-container"
+      />
       <div className="mb-8 flex flex-col items-center justify-center">
         <Link
           href="/"

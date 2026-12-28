@@ -21,7 +21,7 @@ async function RedirectIfAuthenticated() {
 
 export default function AdminLoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-gutter py-section-gap">
+    <main className="editorial-auth-backdrop flex min-h-screen items-center justify-center px-gutter py-section-gap">
       <Suspense fallback={<AdminLoginForm />}>
         <RedirectIfAuthenticated />
       </Suspense>

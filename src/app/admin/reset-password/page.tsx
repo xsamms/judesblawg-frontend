@@ -22,10 +22,10 @@ export default function ResetPasswordPage({
   searchParams,
 }: ResetPasswordPageProps) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-gutter py-section-gap">
+    <main className="editorial-auth-backdrop flex min-h-screen items-center justify-center px-gutter py-section-gap">
       <Suspense
         fallback={
-          <div className="w-full max-w-md border border-on-surface bg-surface-container-lowest p-8 text-center font-label-caps text-label-caps text-on-surface-variant">
+          <div className="w-full max-w-md rounded-sm border border-gold/40 bg-surface-bright p-8 text-center font-label-caps text-label-caps text-on-surface-variant shadow-2xl">
             Loading reset form...
           </div>
         }

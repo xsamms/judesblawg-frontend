@@ -47,8 +47,16 @@ export const dashboardOverviewSchema = z.object({
   databaseConfigured: z.boolean(),
 });
 
+export const adminPostsListSchema = z.object({
+  posts: z.array(dashboardPublicationSchema),
+  total: z.number().int().min(0),
+  hasMore: z.boolean(),
+  databaseConfigured: z.boolean(),
+});
+
 export type DashboardStatusFilter = z.infer<typeof dashboardStatusFilterSchema>;
 export type DashboardPublication = z.infer<typeof dashboardPublicationSchema>;
 export type EditorialActivityItem = z.infer<typeof editorialActivityItemSchema>;
 export type DashboardKpis = z.infer<typeof dashboardKpisSchema>;
 export type DashboardOverviewData = z.infer<typeof dashboardOverviewSchema>;
+export type AdminPostsListData = z.infer<typeof adminPostsListSchema>;

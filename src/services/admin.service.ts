@@ -5,12 +5,77 @@ import { getPrismaClient } from "@/lib/prisma";
 import type { PendingApprovalsResponse } from "@/schemas/approvals";
 import type {
   DashboardOverviewData,
+  DashboardPublication,
   DashboardStatusFilter,
   EditorialActivityItem,
 } from "@/schemas/dashboard";
 
 const URGENT_THRESHOLD_MS = 48 * 60 * 60 * 1000;
 export const APPROVALS_PAGE_SIZE = 5;
+export const ADMIN_POSTS_PAGE_SIZE = 20;
+
+export interface AdminPostsListResult {
+  posts: DashboardPublication[];
+  total: number;
+  hasMore: boolean;
+  databaseConfigured: boolean;
+}
+
+export async function getAdminPostsList(options: {
+  status?: DashboardStatusFilter;
+  q?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<AdminPostsListResult> {
+  const prisma = getPrismaClient();
+  if (!prisma) {
+    return { posts: [], total: 0, hasMore: false, databaseConfigured: false };
+  }
+
+  const status = options.status ?? "all";
+  const q = options.q?.trim();
+  const limit = Math.min(50, Math.max(1, options.limit ?? ADMIN_POSTS_PAGE_SIZE));
+  const offset = Math.max(0, options.offset ?? 0);
+
+  const where: Record<string, unknown> = {};
+  if (status !== "all") {
+    where.status = status;
+  }
+  if (q) {
+    where.OR = [
+      { title: { contains: q, mode: "insensitive" } },
+      { authorName: { contains: q, mode: "insensitive" } },
+      { slug: { contains: q, mode: "insensitive" } },
+      { category: { name: { contains: q, mode: "insensitive" } } },
+    ];
+  }
+
+  const [rows, total] = await Promise.all([
+    prisma.post.findMany({
+      where,
+      include: { category: { select: { name: true } } },
+      orderBy: [{ updatedAt: "desc" }, { publishedAt: "desc" }],
+      skip: offset,
+      take: limit,
+    }),
+    prisma.post.count({ where }),
+  ]);
+
+  return {
+    posts: rows.map((post) => ({
+      id: post.id,
+      slug: post.slug,
+      title: post.title,
+      category: post.category.name,
+      author: post.authorName,
+      status: post.status,
+      date: formatShortDate(post.publishedAt.toISOString()),
+    })),
+    total,
+    hasMore: offset + rows.length < total,
+    databaseConfigured: true,
+  };
+}
 
 export async function getPendingApprovalsCount(): Promise<number> {
   const prisma = getPrismaClient();

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RequestAccessPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-gutter py-section-gap">
+    <main className="editorial-auth-backdrop flex min-h-screen items-center justify-center px-gutter py-section-gap">
       <RequestAccessForm />
     </main>
   );

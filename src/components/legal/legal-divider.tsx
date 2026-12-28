@@ -2,11 +2,11 @@ export function LegalDivider() {
   return (
     <div
       aria-hidden="true"
-      className="relative flex items-center justify-center py-2"
+      className="my-12 flex items-center justify-center gap-4"
     >
-      <div className="w-full border-t border-outline-variant" />
-      <span className="mx-4 h-2.5 w-2.5 shrink-0 rotate-45 bg-primary-container" />
-      <div className="w-full border-t border-outline-variant" />
+      <div className="h-px flex-grow bg-gradient-to-r from-transparent via-rule to-gold/70" />
+      <div className="h-2.5 w-2.5 rotate-45 bg-gradient-to-br from-primary-container to-gold shadow-xs" />
+      <div className="h-px flex-grow bg-gradient-to-l from-transparent via-rule to-gold/70" />
     </div>
   );
 }

@@ -41,9 +41,9 @@ export const siteConfig = {
     {
       heading: "Connect",
       links: [
-        { label: "Newsletter", href: "/subscribe" },
-        { label: "LinkedIn", href: "https://www.linkedin.com" },
         { label: "Contact", href: "/contact" },
+        { label: "Editorial Board", href: "/editorial-board" },
+        { label: "Newsletter", href: "/subscribe" },
       ],
     },
   ] satisfies FooterLinkGroup[],

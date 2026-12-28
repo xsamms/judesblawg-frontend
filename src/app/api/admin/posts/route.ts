@@ -7,6 +7,47 @@ import { sanitizeRichText, stripHtmlToText } from "@/lib/sanitize";
 import { buildExcerptFromContent, slugify } from "@/lib/slug";
 import { resolveStaffPermissions } from "@/schemas/permissions";
 import { createPostSchema } from "@/schemas/post";
+import { dashboardStatusFilterSchema } from "@/schemas/dashboard";
+import {
+  ADMIN_POSTS_PAGE_SIZE,
+  getAdminPostsList,
+} from "@/services/admin.service";
+
+export async function GET(request: NextRequest) {
+  const admin = await getCurrentAdmin();
+  if (!admin) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
+  const rawStatus = request.nextUrl.searchParams.get("status") ?? "all";
+  const parsedStatus = dashboardStatusFilterSchema.safeParse(rawStatus);
+  const status = parsedStatus.success ? parsedStatus.data : "all";
+  const q = request.nextUrl.searchParams.get("q") ?? undefined;
+  const rawLimit = Number.parseInt(
+    request.nextUrl.searchParams.get("limit") ?? String(ADMIN_POSTS_PAGE_SIZE),
+    10
+  );
+  const rawOffset = Number.parseInt(
+    request.nextUrl.searchParams.get("offset") ?? "0",
+    10
+  );
+
+  try {
+    const data = await getAdminPostsList({
+      status,
+      q,
+      limit: Number.isFinite(rawLimit) ? rawLimit : ADMIN_POSTS_PAGE_SIZE,
+      offset: Number.isFinite(rawOffset) ? rawOffset : 0,
+    });
+    return NextResponse.json(data, { status: 200 });
+  } catch (err) {
+    console.error("GET /api/admin/posts error:", err);
+    return NextResponse.json(
+      { error: "Failed to load publications." },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(request: NextRequest) {
   const admin = await getCurrentAdmin();

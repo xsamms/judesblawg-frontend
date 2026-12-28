@@ -9,7 +9,9 @@ import {
   type UpdatePostStatusResponse,
 } from "@/schemas/approvals";
 import {
+  adminPostsListSchema,
   dashboardOverviewSchema,
+  type AdminPostsListData,
   type DashboardOverviewData,
   type DashboardStatusFilter,
 } from "@/schemas/dashboard";
@@ -133,6 +135,42 @@ async function patchPostStatus(params: {
   return updatePostStatusResponseSchema.parse(json);
 }
 
+async function fetchAdminPostsList(params: {
+  status: DashboardStatusFilter;
+  q: string;
+  limit: number;
+}): Promise<AdminPostsListData> {
+  const search = new URLSearchParams({
+    status: params.status,
+    limit: String(params.limit),
+    offset: "0",
+  });
+  if (params.q) {
+    search.set("q", params.q);
+  }
+  const response = await fetch(`/api/admin/posts?${search.toString()}`);
+  const json: unknown = await response.json();
+  if (!response.ok) {
+    const message =
+      typeof json === "object" && json !== null && "error" in json
+        ? String((json as { error: unknown }).error)
+        : "Failed to load publications.";
+    throw new Error(message);
+  }
+  return adminPostsListSchema.parse(json);
+}
+
+export function useAdminPostsList(
+  params: { status: DashboardStatusFilter; q: string; limit: number },
+  initialData?: AdminPostsListData
+) {
+  return useQuery({
+    queryKey: ["admin-posts", params.status, params.q, params.limit],
+    queryFn: () => fetchAdminPostsList(params),
+    initialData,
+  });
+}
+
 export function useDashboardOverview(
   statusFilter: DashboardStatusFilter,
   initialData?: DashboardOverviewData
@@ -151,6 +189,7 @@ export function useCreatePost() {
     mutationFn: submitPost,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
     },
@@ -164,6 +203,7 @@ export function useUpdatePost() {
     mutationFn: patchPost,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
     },
@@ -177,6 +217,7 @@ export function useDeletePost() {
     mutationFn: deletePostRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
     },
@@ -202,6 +243,7 @@ export function useUpdatePostStatus() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-approvals"] });
       queryClient.invalidateQueries({ queryKey: ["admin-dashboard"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-posts"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
   });
