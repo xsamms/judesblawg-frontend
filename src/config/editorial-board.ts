@@ -33,7 +33,7 @@ export const EDITORIAL_BOARD_MEMBERS: readonly EditorialBoardMember[] = [
   {
     name: "Williams Onyema Omenuwa",
     initials: "WO",
-    image: "/images/editorial-board/Williams Onyema Omenuwa.jpg.jpeg",
+    image: "/images/editorial-board/Williams Onyema Omenuwa.jpeg",
   },
   {
     name: "Felix Patrick Eghie Sugaba",
