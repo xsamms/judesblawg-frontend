@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AdminPostsManager } from "@/components/admin/admin-posts-manager";
+import { AdminTablePageSkeleton } from "@/components/ui/skeletons";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import {
   ADMIN_POSTS_PAGE_SIZE,
@@ -39,13 +40,7 @@ async function AdminPostsContent() {
 
 export default function AdminPostsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-container-max px-margin-mobile py-8 font-label-caps text-label-caps text-on-surface-variant md:px-gutter lg:py-12">
-          Loading publications...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminTablePageSkeleton rows={6} />}>
       <AdminPostsContent />
     </Suspense>
   );

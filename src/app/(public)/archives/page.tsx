@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ArchivesBrowserSkeleton } from "@/components/ui/skeletons";
 import { ArchivesBrowser } from "@/components/archives/archives-browser";
 import { postListQuerySchema } from "@/schemas/post";
 import { getCategories, getPosts } from "@/services/posts.service";
@@ -80,13 +81,7 @@ export default function ArchivesPage({ searchParams }: ArchivesPageProps) {
         </p>
       </section>
 
-      <Suspense
-        fallback={
-          <div className="mt-8 border border-on-surface bg-surface-container-lowest p-8 font-body-md text-body-md text-on-surface-variant">
-            Loading legal archives...
-          </div>
-        }
-      >
+      <Suspense fallback={<ArchivesBrowserSkeleton />}>
         <ArchivesContent searchParams={searchParams} />
       </Suspense>
     </main>

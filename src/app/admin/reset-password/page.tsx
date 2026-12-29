@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ResetPasswordForm } from "@/components/admin/reset-password-form";
+import { AuthCardSkeleton } from "@/components/ui/skeletons";
 
 export const instant = false;
 
@@ -23,13 +24,7 @@ export default function ResetPasswordPage({
 }: ResetPasswordPageProps) {
   return (
     <main className="editorial-auth-backdrop flex min-h-screen items-center justify-center px-gutter py-section-gap">
-      <Suspense
-        fallback={
-          <div className="w-full max-w-md rounded-sm border border-gold/40 bg-surface-bright p-8 text-center font-label-caps text-label-caps text-on-surface-variant shadow-2xl">
-            Loading reset form...
-          </div>
-        }
-      >
+      <Suspense fallback={<AuthCardSkeleton />}>
         <ResetPasswordContent searchParams={searchParams} />
       </Suspense>
     </main>

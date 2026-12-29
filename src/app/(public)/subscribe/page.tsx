@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ExternalLink, FileText } from "lucide-react";
 import { Suspense } from "react";
 import { SubscribeForm } from "@/components/newsletter/subscribe-form";
+import { DispatchPreviewSkeleton } from "@/components/ui/skeletons";
 import { formatMonthYear } from "@/lib/format";
 import { stripHtmlToText } from "@/lib/sanitize";
 import { getRecentPublishedPosts } from "@/services/posts.service";
@@ -145,13 +146,7 @@ export default function SubscribePage() {
           </div>
 
           {/* Card 2: Live Recent Dispatch Preview */}
-          <Suspense
-            fallback={
-              <div className="border border-on-surface bg-surface-container-lowest p-8 font-body-md text-body-md text-secondary">
-                Loading recent dispatch preview...
-              </div>
-            }
-          >
+          <Suspense fallback={<DispatchPreviewSkeleton />}>
             <RecentDispatchPreview />
           </Suspense>
         </aside>

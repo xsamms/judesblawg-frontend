@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Suspense } from "react";
 import { SectionLabel } from "@/components/ui/section-label";
+import { CategoriesGridSkeleton } from "@/components/ui/skeletons";
 import { getCategoriesWithCounts } from "@/services/posts.service";
 
 export const metadata: Metadata = {
@@ -88,13 +89,7 @@ export default function CategoriesDirectoryPage() {
         </p>
       </header>
 
-      <Suspense
-        fallback={
-          <div className="border border-on-surface bg-surface-bright p-8 font-body-md text-body-md text-on-surface-variant">
-            Loading practice areas...
-          </div>
-        }
-      >
+      <Suspense fallback={<CategoriesGridSkeleton />}>
         <CategoriesDirectoryContent />
       </Suspense>
     </main>

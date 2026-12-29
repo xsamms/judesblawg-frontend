@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { Suspense } from "react";
 import { ArticleCard } from "@/components/home/article-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { ArticleGridSkeleton } from "@/components/ui/skeletons";
 import { getRecentPublishedPosts } from "@/services/posts.service";
 
 export const metadata: Metadata = {
@@ -63,13 +64,7 @@ export default function RecentUpdatesPage() {
         </p>
       </header>
 
-      <Suspense
-        fallback={
-          <div className="border border-on-surface bg-surface-bright p-8 font-body-md text-body-md text-on-surface-variant">
-            Loading recent updates...
-          </div>
-        }
-      >
+      <Suspense fallback={<ArticleGridSkeleton count={9} columns={3} />}>
         <RecentUpdatesContent />
       </Suspense>
     </main>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { LegalDivider } from "@/components/legal/legal-divider";
@@ -47,52 +48,57 @@ export default function EditorialBoardPage() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {EDITORIAL_BOARD_MEMBERS.map((member, index) => {
             const isSan = Boolean(member.designation?.includes("Senior Advocate"));
             return (
               <article
                 key={member.name}
-                className="editorial-card group relative flex flex-col justify-between overflow-hidden rounded-sm p-6 md:p-8"
+                className="editorial-card group relative flex h-full flex-col overflow-hidden rounded-sm"
               >
                 <div
                   aria-hidden="true"
                   className={cn(
-                    "absolute inset-x-0 top-0 h-1",
+                    "absolute inset-x-0 top-0 z-10 h-1",
                     isSan
                       ? "bg-gradient-to-r from-primary-container via-gold to-primary-container"
                       : "bg-gradient-to-r from-ink-surface to-gold/70"
                   )}
                 />
 
-                <div>
-                  <div className="mb-6 flex items-center justify-between">
-                    <div
-                      className={cn(
-                        "flex h-14 w-14 items-center justify-center rounded-sm font-headline-md text-[22px] font-bold shadow-sm",
-                        isSan
-                          ? "bg-gradient-to-br from-primary-container to-crimson-deep text-gold-bright"
-                          : "border border-gold/60 bg-ink-surface text-gold-bright"
-                      )}
-                    >
-                      {member.initials}
-                    </div>
-                    <span className="rounded-sm bg-surface-container-low px-2.5 py-1 font-label-caps text-[11px] text-on-surface-variant">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                {/* Member Portrait */}
+                <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-rule bg-surface-container-high">
+                  <Image
+                    src={member.image}
+                    alt={member.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
+                    className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-ink-surface/45 to-transparent"
+                  />
+                  <span className="absolute right-3.5 top-4 rounded-sm border border-gold/60 bg-ink-surface/80 px-2 py-0.5 font-label-caps text-[10px] tracking-[0.14em] text-gold-bright backdrop-blur-sm">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                {/* Member Details */}
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <h3 className="font-headline-md text-[22px] font-bold leading-snug text-on-surface transition-colors group-hover:text-primary">
+                      {member.name}
+                    </h3>
+
+                    <p className="mt-2.5 inline-flex items-center gap-1.5 font-label-caps text-[11px] text-gold-dark">
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold"
+                      />
+                      {member.designation ?? "Editorial Board Member"}
+                    </p>
                   </div>
-
-                  <h3 className="font-headline-md text-[22px] font-bold leading-snug text-on-surface transition-colors group-hover:text-primary">
-                    {member.name}
-                  </h3>
-
-                  <p className="mt-2.5 inline-flex items-center gap-1.5 font-label-caps text-[11px] text-gold-dark">
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rotate-45 bg-gold"
-                    />
-                    {member.designation ?? "Editorial Board Member"}
-                  </p>
                 </div>
               </article>
             );

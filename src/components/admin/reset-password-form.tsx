@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Lock } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { Skeleton } from "@/components/ui/skeletons";
 import { siteConfig } from "@/config/site";
 import { resetPasswordSchema } from "@/schemas/auth";
 
@@ -123,8 +124,17 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       </div>
 
       {status === "checking" && (
-        <div className="border border-surface-dim bg-surface-container-low px-4 py-6 text-center font-body-md text-body-md text-on-surface-variant">
-          Verifying reset link...
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Verifying reset link"
+          className="space-y-4 py-2"
+        >
+          <span className="sr-only">Verifying reset link...</span>
+          <Skeleton className="h-4 w-3/4" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-12 w-full" />
         </div>
       )}
 

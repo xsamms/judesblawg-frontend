@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { StaffPermissionsForm } from "@/components/admin/staff-permissions-form";
+import { AdminEditorSkeleton } from "@/components/ui/skeletons";
 import { SEED_STAFF_MEMBERS } from "@/data/seed-admin";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPrismaClient } from "@/lib/prisma";
@@ -103,13 +104,7 @@ async function PermissionsContent({ params }: PermissionsPageProps) {
 
 export default function StaffPermissionsPage({ params }: PermissionsPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-container-max px-gutter py-12 font-label-caps text-label-caps text-on-surface-variant">
-          Loading staff permissions...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminEditorSkeleton />}>
       <PermissionsContent params={params} />
     </Suspense>
   );

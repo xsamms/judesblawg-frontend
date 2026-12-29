@@ -8,6 +8,7 @@ import { CommentsSection } from "@/components/article/comments-section";
 import { RelatedArticles } from "@/components/article/related-articles";
 import { ShareInsight } from "@/components/article/share-insight";
 import { CloudinaryMedia } from "@/components/media/cloudinary-media";
+import { ArticleDetailSkeleton } from "@/components/ui/skeletons";
 import { siteConfig } from "@/config/site";
 import { buildOgImageUrl } from "@/lib/cloudinary/client";
 import { formatFullDate } from "@/lib/format";
@@ -170,15 +171,7 @@ async function ArticleContent({ params }: ArticlePageProps) {
 
 export default function ArticlePage({ params }: ArticlePageProps) {
   return (
-    <Suspense
-      fallback={
-        <main className="mx-auto w-full max-w-container-max flex-grow px-margin-mobile py-section-gap md:px-gutter">
-          <div className="border border-on-surface bg-surface-bright p-8 font-body-md text-body-md text-on-surface-variant">
-            Loading article...
-          </div>
-        </main>
-      }
-    >
+    <Suspense fallback={<ArticleDetailSkeleton />}>
       <ArticleContent params={params} />
     </Suspense>
   );

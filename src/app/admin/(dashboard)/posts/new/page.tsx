@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CreatePostForm } from "@/components/admin/create-post-form";
+import { AdminEditorSkeleton } from "@/components/ui/skeletons";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPrismaClient } from "@/lib/prisma";
 import { resolveStaffPermissions } from "@/schemas/permissions";
@@ -46,13 +47,7 @@ async function CreatePostContent() {
 
 export default function AdminCreatePostPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-container-max p-gutter font-label-caps text-label-caps text-on-surface-variant lg:p-10">
-          Loading composer...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminEditorSkeleton />}>
       <CreatePostContent />
     </Suspense>
   );

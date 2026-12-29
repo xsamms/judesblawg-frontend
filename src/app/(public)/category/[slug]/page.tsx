@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArticleCard } from "@/components/home/article-card";
 import { SectionLabel } from "@/components/ui/section-label";
+import { CategoryDetailSkeleton } from "@/components/ui/skeletons";
 import { getCategories, getPosts } from "@/services/posts.service";
 
 interface CategoryPageProps {
@@ -84,13 +85,7 @@ async function CategoryContent({ params }: CategoryPageProps) {
 export default function CategoryPage({ params }: CategoryPageProps) {
   return (
     <main className="mx-auto flex w-full max-w-container-max flex-grow flex-col gap-10 px-margin-mobile py-section-gap md:px-gutter">
-      <Suspense
-        fallback={
-          <div className="border border-on-surface bg-surface-bright p-8 font-body-md text-body-md text-on-surface-variant">
-            Loading practice area...
-          </div>
-        }
-      >
+      <Suspense fallback={<CategoryDetailSkeleton />}>
         <CategoryContent params={params} />
       </Suspense>
     </main>

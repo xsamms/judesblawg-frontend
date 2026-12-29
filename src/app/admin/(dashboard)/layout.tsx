@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminShellSkeleton } from "@/components/ui/skeletons";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPendingAccessRequestsCount } from "@/services/access-requests.service";
 import { getPendingApprovalsCount } from "@/services/admin.service";
@@ -41,13 +42,7 @@ export default function AdminDashboardLayout({
   children: ReactNode;
 }>) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-surface font-label-caps text-label-caps text-on-surface-variant">
-          Verifying admin session...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminShellSkeleton />}>
       <AuthenticatedAdminShell>{children}</AuthenticatedAdminShell>
     </Suspense>
   );

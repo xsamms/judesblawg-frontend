@@ -1,12 +1,7 @@
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-
-function HeaderFallback() {
-  return (
-    <header className="sticky top-0 z-50 h-20 w-full border-b border-on-surface bg-surface" />
-  );
-}
+import { HeaderSkeleton } from "@/components/ui/skeletons";
 
 export default function PublicLayout({
   children,
@@ -15,7 +10,7 @@ export default function PublicLayout({
 }>) {
   return (
     <>
-      <Suspense fallback={<HeaderFallback />}>
+      <Suspense fallback={<HeaderSkeleton />}>
         <SiteHeader />
       </Suspense>
       <div className="flex flex-grow flex-col">{children}</div>

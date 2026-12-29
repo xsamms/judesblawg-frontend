@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { StaffDirectory } from "@/components/admin/staff-directory";
+import { AdminTablePageSkeleton } from "@/components/ui/skeletons";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getAccessRequests } from "@/services/access-requests.service";
 import { getStaffDirectory, STAFF_PAGE_SIZE } from "@/services/staff.service";
@@ -38,13 +39,7 @@ async function StaffContent() {
 
 export default function AdminStaffPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-container-max px-gutter py-12 font-label-caps text-label-caps text-on-surface-variant">
-          Loading staff directory...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminTablePageSkeleton rows={5} />}>
       <StaffContent />
     </Suspense>
   );

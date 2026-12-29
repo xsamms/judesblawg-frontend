@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { EditorialSidebar } from "@/components/home/editorial-sidebar";
 import { FeaturedInsight } from "@/components/home/featured-insight";
 import { LatestPublications } from "@/components/home/latest-publications";
+import { HomePageSkeleton } from "@/components/ui/skeletons";
 import { getHomePageData } from "@/services/posts.service";
 
 async function HomeContent() {
@@ -38,19 +39,9 @@ async function HomeContent() {
   );
 }
 
-function HomeFallback() {
-  return (
-    <main className="mx-auto w-full max-w-container-max flex-grow px-margin-mobile py-section-gap md:px-gutter">
-      <div className="border border-on-surface bg-surface-bright p-12 font-label-caps text-label-caps text-on-surface-variant">
-        Loading publications...
-      </div>
-    </main>
-  );
-}
-
 export default function HomePage() {
   return (
-    <Suspense fallback={<HomeFallback />}>
+    <Suspense fallback={<HomePageSkeleton />}>
       <HomeContent />
     </Suspense>
   );

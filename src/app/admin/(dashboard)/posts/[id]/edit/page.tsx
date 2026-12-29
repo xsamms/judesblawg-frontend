@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 import { CreatePostForm } from "@/components/admin/create-post-form";
+import { AdminEditorSkeleton } from "@/components/ui/skeletons";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPrismaClient } from "@/lib/prisma";
 import { resolveStaffPermissions } from "@/schemas/permissions";
@@ -82,13 +83,7 @@ async function EditPostContent({ params }: EditPostPageProps) {
 
 export default function AdminEditPostPage({ params }: EditPostPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-container-max p-gutter font-label-caps text-label-caps text-on-surface-variant lg:p-10">
-          Loading publication...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminEditorSkeleton />}>
       <EditPostContent params={params} />
     </Suspense>
   );

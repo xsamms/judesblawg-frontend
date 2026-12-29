@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApprovalsQueue } from "@/components/admin/approvals-queue";
+import { AdminTablePageSkeleton } from "@/components/ui/skeletons";
 import { getCurrentAdmin } from "@/lib/auth/session";
 import { getPendingApprovalsData } from "@/services/admin.service";
 
@@ -27,13 +28,7 @@ async function ApprovalsContent() {
 
 export default function AdminApprovalsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-container-max p-gutter font-label-caps text-label-caps text-on-surface-variant lg:p-[48px]">
-          Loading review queue...
-        </div>
-      }
-    >
+    <Suspense fallback={<AdminTablePageSkeleton rows={4} />}>
       <ApprovalsContent />
     </Suspense>
   );

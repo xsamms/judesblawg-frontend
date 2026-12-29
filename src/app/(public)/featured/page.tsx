@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ArticleCard } from "@/components/home/article-card";
 import { FeaturedInsight } from "@/components/home/featured-insight";
 import { SectionLabel } from "@/components/ui/section-label";
+import { FeaturedHistorySkeleton } from "@/components/ui/skeletons";
 import { getFeaturedHistoryPosts } from "@/services/posts.service";
 
 export const metadata: Metadata = {
@@ -98,13 +99,7 @@ export default function FeaturedPage() {
         </p>
       </header>
 
-      <Suspense
-        fallback={
-          <div className="border border-on-surface bg-surface-bright p-8 font-body-md text-body-md text-on-surface-variant">
-            Loading featured insights...
-          </div>
-        }
-      >
+      <Suspense fallback={<FeaturedHistorySkeleton />}>
         <FeaturedContent />
       </Suspense>
     </main>
